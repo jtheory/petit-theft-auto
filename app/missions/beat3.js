@@ -26,16 +26,17 @@ export default async function lateNightSpecial(game, radio) {
 
   // ---------------- Arrival ----------------
   const ex = { cx: -100 };
-  game.setScene(a => { a.storeExterior(); a.convertible(Math.round(ex.cx), 262, riders); });
+  const PARK = { x: 46, y: 248 };   // where the car stops, behind the posts
+  game.setScene(a => { a.storeExterior(); a.convertible(Math.round(ex.cx), PARK.y, riders); a.storePosts(); });
   ui.letterbox(true);
   sfx.play('engine');
-  await game.tween(ex, 'cx', 20, 2400, 'out');
+  await game.tween(ex, 'cx', PARK.x, 2400, 'out');
   sfx.play('card');
   await ui.card('Mission 3  ·  Route 9', 'Late Night\nSpecial', 3400);
   ui.letterbox(false);
 
   // ---------------- The plan ----------------
-  game.setScene(a => { a.storeExterior(); a.convertible(46, 262, riders); });
+  game.setScene(a => { a.storeExterior(); a.convertible(PARK.x, PARK.y, riders); a.storePosts(); });
   await say('LUCITA', 'In and out. Nobody gets hurt.', 'lucita');
   await say('JASE', 'And we get the good jerky.', 'jase');
   ui.dim(true, 0.35);

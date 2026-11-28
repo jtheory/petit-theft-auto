@@ -41,7 +41,7 @@ export default async function ending(game, radio) {
     ui.dim(true, 0.45);
     sfx.play('textPing');
     const comments = [['gatorgirl88', 'honestly goals']];
-    if (f.robbedStore) comments.push(['benny_littleleague', `I've known him since he was 9 and he still owes me ${f.jerky === 'original' ? 'teriyaki' : 'jerky'}`]);
+    if (f.robbedStore) comments.push(['benny_littleleague', "I've known him since he was 9 and he still owes me a dollar"]);
     if (f.porchPainted) comments.push(['porthoa_president', 'that porch color was NOT approved']);
     if (f.date?.manatee) comments.push(['save_the_manatees', 'they were very respectful of the manatee']);
     if (f.ring === 'got') comments.push(['marisol.g', "MY RING!!! 😭 i don't want to know how"]);

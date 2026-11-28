@@ -410,7 +410,7 @@ export function makeArt(g) {
   }
   function storeExterior() {
     nightSky();
-    R(0, 200, W, 120, '#2b2b33'); for (let x = 6; x < W; x += 30) R(x, 236, 2, 30, '#c8c8b0');
+    R(0, 200, W, 120, '#2b2b33');
     R(0, 266, W, 54, P.road); for (let x = 4; x < W; x += 24) R(x, 292, 12, 2, P.roadL);
     R(30, 132, 140, 70, '#d9d0bc'); R(30, 128, 140, 6, '#9a3a3a'); R(30, 196, 140, 4, '#8a8478');
     R(38, 150, 58, 40, '#fff3c2'); R(118, 150, 44, 40, '#fff3c2');
@@ -421,6 +421,8 @@ export function makeArt(g) {
     R(8, 170, 14, 30, '#c8c8c0'); R(10, 174, 10, 8, '#222'); text('419', 10, 175, '#ff5a4a');   // pump
     g.fillStyle = 'rgba(255,240,180,.08)'; g.fillRect(30, 200, 140, 40);
   }
+  // the parking-space posts in front of the store: drawn after the car, so it parks behind them
+  function storePosts() { for (let x = 6; x < W; x += 30) R(x, 236, 2, 30, '#c8c8b0'); }
   function storeInterior() {
     R(0, 0, W, 214, '#d9d4c0'); for (let y = 0; y < 214; y += 24) R(0, y, W, 1, '#c8c2ac');
     for (let y = 214; y < H; y += 10) for (let x = 0; x < W; x += 10) R(x, y, 10, 10, ((x + y) / 10) % 2 ? '#cfcfc8' : '#b8b8b0');
@@ -697,5 +699,5 @@ export function makeArt(g) {
   }
 
   const SIT_Y = 176;   // a JASE_SIT / LUCITA_SIT drawn at this y sits on the porch's top step
-  return { g, R, SIT_Y, CELL, cell, ventanita, PAWN, pawnFront, waterTop, speedboatTop, policeBoatTop, searchCircle, headlightCone, heliTop, channel, lagoon, dock, rain, pot, sedan, cone, gator, chaseStreet, roadArrow, carWash, JASE_MASK, TINA_MASK, BAG, CLERK, FONT, JASE, JASE_SIT, LUCITA_CASUAL, LUCITA_HEAD, LUCITA_JUMP, LUCITA_MASK, P, PAL, RUDY, RUDY_MASK, TINA, alley, bankExterior, blueprintRoom, causeway, convertible, counter, daySky, duffel, ground, hotspot, house, kayak, manatee, marina, masked, nightSky, nightWater, palm, palmSmall, pawnRoom, windowCase, pistol, pixelHeart, policeCar, prison, recolor, sirenGlow, sky, sparks, speedboat, sprite, storeExterior, storeInterior, text, textW, vault };
+  return { g, R, SIT_Y, CELL, cell, storePosts, ventanita, PAWN, pawnFront, waterTop, speedboatTop, policeBoatTop, searchCircle, headlightCone, heliTop, channel, lagoon, dock, rain, pot, sedan, cone, gator, chaseStreet, roadArrow, carWash, JASE_MASK, TINA_MASK, BAG, CLERK, FONT, JASE, JASE_SIT, LUCITA_CASUAL, LUCITA_HEAD, LUCITA_JUMP, LUCITA_MASK, P, PAL, RUDY, RUDY_MASK, TINA, alley, bankExterior, blueprintRoom, causeway, convertible, counter, daySky, duffel, ground, hotspot, house, kayak, manatee, marina, masked, nightSky, nightWater, palm, palmSmall, pawnRoom, windowCase, pistol, pixelHeart, policeCar, prison, recolor, sirenGlow, sky, sparks, speedboat, sprite, storeExterior, storeInterior, text, textW, vault };
 }
