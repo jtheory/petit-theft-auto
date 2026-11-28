@@ -150,7 +150,7 @@ restarts the mission as the other one (nothing about the mission is spoiled; the
 - **Morning:** if the roof wasn't fixed, it's raining; tap the porch to put out a pot ("Pot deployed — Leak contained. Mostly."). The pot stays for the rest of the mission. If Ma was ignored she leaves a second voicemail ("I'm calling your aunt."); if you were honest she texts "did u buy a vegetable". HOLD to start the car.
 - **Release and curb:** as storyboarded; HOLD to open her door (saved as `openedDoor`, unused so far).
 - **The drive:** HOLD to drive (about 24 seconds of holding), SWIPE left/right to change station. The radio card shows what's on live, including ads and DJ lines as they're spoken. Lucita reacts once per station: Gator "...Fine.", Seniors "Are we old now?", WVIRAL "Absolutely not." (switches back), Talk "No news. Not today." (switches back). "Still playing this song" only comes up while a song is actually on. If you never touch the radio, she puts on The Gator herself at about two-thirds of the way ("This one. I missed this one."). Change away from her pick and she puts it back ("I was listening to that."); do it twice and she turns the radio off ("Okay. No radio."), saved as `drive.radioOff` and shown in the credits.
-- **The porch:** porch painted → "You remembered." and the first heart. Not painted → "It's still standing." and "Relationship unchanged — She let you. She's thinking about it." Pot present → "Is that a pot?" / "It's load-bearing."
+- **The porch:** porch painted → "You remembered." and the first heart. Not painted → "It's still standing." and "Relationship unchanged — She let you. She's thinking about it." Pot present → "Is that a pot?" / "It's temporary." / "Since when?" / "March."
 - **End card:** `Relationship: Level N` with the level name (0 is "It's Been a While").
 
 **As Lucita:**
@@ -166,7 +166,7 @@ Four hearts. Level names appear on end cards.
 |---|---|---|
 | 1 | "Complicated" | After Beat 2 |
 | 2 | "Seeing Where It Goes" | After the date (Beat 4) |
-| 3 | "Something Real" | After the channel (Beat 6) |
+| 3 | "Pretty Serious" | After the channel (Beat 6) |
 | 4 | "All In" | Trusting Lucita in Beat 7, plus no dismissed texts |
 
 Hearts go down for: dismissive replies (👍), ignoring texts, trusting Rudy, skipping the date. The frames from Beat 6 on assume the ❤️ reply in Beat 5.
@@ -338,7 +338,7 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 - *Screen:* Sunset over the Bayside Yacht Club: silhouetted yachts, a dock, a white speedboat with a red stripe. Letterbox.
 - *UI:* Card **In Deep Water**, kicker `Mission 5 · Bayside Yacht Club`.
 - *Text:*
-  - Jase: "It's not stealing. It's a test drive."
+  - Jase: "We'll bring it back. Probably."
   - Lucita: "It has a name, Jase. It's called *Reel Estate.*"
 
 **Panel 2: The chase** *(frame 2)*
@@ -366,7 +366,7 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 
 **As built (Mission 6)**
 
-- **Marina:** "It's not stealing. It's a test drive." "They named a fishing boat Reel Estate?" / "...I hate that that's clever." RAPID TAP to hotwire.
+- **Marina:** "We'll bring it back. Probably." "They named a fishing boat Reel Estate?" / "...I hate that that's clever." RAPID TAP to hotwire.
 - **Searchlight (top-down):** DRAG anywhere to steer the boat (it follows your finger at a boat's speed). The helicopter's round light roams after you with a lag and a wander, and every few seconds lunges at a spot near you ("Here it comes!"). The police boat chugs along the bottom, drifting under you; its headlight counts too ("Not toward the cops, Jase!"). "Spotted" never drains: every second in either light gets them closer to identifying you. Survive 25 seconds. The boat is a bit slower than the light's lunges, and the lunges aim where you're heading, so you have to keep changing direction. "Spotted" fills while lit and never drains; full = BUSTED (Lucita: "They have a helicopter, Jase." / "Stay. Out. Of. The. Light." / "It is a very big light."), retry. The light sweeps in from off-screen, follows with a lag and a sway, and speeds up over time. The trick: move away from it, and when pinned at an edge, cross under it fast.
 - **Hard left:** top-down. An opening in the left bank (a side channel) slides down toward the boat; SWIPE ← while it's beside you and the boat swings left into it, then the view cuts to the narrow side channel. Too early: "Not yet!". Miss it: "LEFT, Jase. The channel was on the LEFT." and the cutters catch you in open water: BUSTED, retry the turn (counted in the credits' times busted). Then the escape-room coupon exchange.
 - **Lost them:** WANTED: you're clear. "That felt fun." +1 heart ("Shared near-death experience."). End card: "Boats returned: 0".
@@ -424,14 +424,14 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 - **Walk-in:** masked crew crossing to the bank, 11:58 AM card.
 - **Approach:** the choice card describes each plan in a few words (no mechanics), and notes that the more heat you bring, the harder the getaway. Smart (Tina's plan): TAP only while the camera light is green, starts at 1 star, each red +1 ("Doug is on his phone"). Loud (Rudy's): RAPID TAP to yell, can't fail, 3 stars ("EVERYBODY DOWN!" / Doug: "...Okay."). Ceiling (yours): HOLD to crawl with a creak meter, 0 stars if quiet; full = you fall through, +2 ("Doug looks up." / "Hi." / "Hey, Doug.").
 - **Checklist:** a corner list (Get to the vault, Open the vault, Bag the money, Get away) ticks off as you go. The vault: Tina's timer bar, the door swings open, RAPID TAP to bag it ($4.2M, four ways).
-- **Betrayal:** set up in the crew scene (Rudy on the phone: he owes Eternal Shores). In the vault Rudy breaks the deal: Eternal Shores wants two million by Friday, so he's taking half. Lucita whispers: "I can talk him down. Leave it to me." Let Lucita handle it ("Fingers crossed."): she reminds him who drove his brother to the hospital, and asks if he wants to show up to forever owing her; Rudy folds, +1 heart, $1,050,000. Let Rudy change the deal ("Nobody gets hurt."): $700,000, no heart change ("I had it, Jase."). Jump him ("You can get the gun away if you're fast."): RAPID TAP 9 times in 2.2 seconds and you get the gun ($1,050,000, no heart change, "Don't ever do that again."); too slow and it goes off into the ceiling (+1 siren), Rudy runs with half, $700,000, -1 heart.
+- **Betrayal:** set up in the crew scene (Rudy on the phone: he owes Eternal Shores). In the vault Rudy breaks the deal: Eternal Shores wants two million by Friday, so he's taking half. Lucita whispers: "I can talk him down. Leave it to me." Let Lucita handle it ("Fingers crossed."): she reminds him who drove his brother to the hospital, and asks if he wants to spend forever owing her; Rudy folds, +1 heart, $1,050,000. Let Rudy change the deal ("Nobody gets hurt."): $700,000, no heart change ("I had it, Jase."). Jump him ("You can get the gun away if you're fast."): RAPID TAP 9 times in 2.2 seconds and you get the gun ($1,050,000, no heart change, "Don't ever do that again."); too slow and it goes off into the ceiling (+1 siren), Rudy runs with half, $700,000, -1 heart.
 - **Getaway:** the Mission 3 chase in daylight, stars +2 for the alarm (difficulty capped at 3), BUSTED/WRECKED/retry with Tina's line.
 
 **As Lucita:**
-- In the vault Jase whispers: "I can get the gun. Say the word." Choices: Talk him down ("Your words. Choose them well.") / Let Rudy change the deal / Give Jase the word.
+- In the vault Jase whispers: "I can get the gun. Say the word." Choices: Talk him down ("Rudy owes you. Remind him.") / Let Rudy change the deal / Give Jase the word.
 - **Talk him down** is played: three exchanges, pick her line each time.
   1. "Who drove your brother to the hospital at four in the morning? Three times?" (lands: "...You did.") / "Put it down, or I put you down." / "Two million? For a timeshare?"
-  2. Rudy: "That was different. That was family." — "Your brother would be ashamed of you." / "And you're buying a week a year of forever. You want to show up to forever owing me?" (lands) / "Eternal Shores is a scam, Rudy."
+  2. Rudy: "That was different. That was family." — "Your brother would be ashamed of you." / "And you're buying a week a year of forever. You want to spend it owing me?" (lands) / "Eternal Shores is a scam, Rudy."
   3. Rudy: "But they want it Friday." — "Then don't pay them." / "Take it out of Jase's cut." ("Hey!") / "Then pay them with your quarter. Like we said. Fair is fair." (lands)
   - Two that land: "That's fair." $1,050,000, +1 heart, Jase: "...Remind me never to owe you anything." Fewer: "Nice try. I'm still taking half." $700,000, no change ("You tried."); credits: "Couldn't talk him down".
 - Let Rudy change the deal: she says the condo line, Jase: "I could've had him." Give Jase the word: his rapid tap; success adds "You said the word!", failure costs the heart ("You gave him the word.").
@@ -446,7 +446,7 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 
 ## Beat 8: The Ending (draft 1)
 
-**As built:** all three endings are in (A Ride Home at level 4, B Still Here at level 3, C Walking Away at 0–2), including the SwampFeed comments that depend on your choices. If you played any of it as Lucita, the last word is shared: in B she says "Wherever we go, we go together." / "Together."; in C, "I don't think we should do this anymore, Jase." / "...Yeah." / "We weren't there for each other. Either of us." / "No. We weren't." (instead of "I needed you to show up, Jase"), and and the callbacks ("You never take me anywhere."; the ring: "And you said you were on it." / "Thank you for Marisol's ring." / "Marisol hasn't taken that ring off." / marisol.g's comment). The credits roll for about 50 seconds with fake names for every role and a Netlify hosting credit; HOLD to fast-forward (the theme speeds up too). They end with a "Your story" section: restoration %, Ma, the radio, jerky, the date, Marisol's ring, how Rudy was handled, times busted, final take, relationship level and ending. Then "The End" and a restart.
+**As built:** all three endings are in (A Ride Home at level 4, B Still Here at level 3, C Walking Away at 0–2), including the SwampFeed comments that depend on your choices. If you played any of it as Lucita, the last word is shared: in B she says "Wherever we go, we go together." / "Together."; in C, "I don't think we should do this anymore, Jase." / "...Yeah." / "We weren't there for each other. Either of us." / "No. We weren't." (instead of "I needed you the rest of the time"), and and the callbacks ("You never take me anywhere."; the ring: "And you said you were on it." / "Thank you for Marisol's ring." / "Marisol hasn't taken that ring off." / marisol.g's comment). The credits roll for about 50 seconds with fake names for every role and a Netlify hosting credit; HOLD to fast-forward (the theme speeds up too). They end with a "Your story" section: restoration %, Ma, the radio, jerky, the date, Marisol's ring, how Rudy was handled, times busted, final take, relationship level and ending. Then "The End" and a restart.
 
 Perfect play reaches level 4: porch (+1), manatee (+1), the text ❤️ (keeps it), the channel (+1), trusting Lucita (+1).
 
@@ -467,7 +467,7 @@ The ending is chosen by relationship level after Beat 7.
 
 **Ending C, Level 1–2: Walking Away** *(frame 3)*
 - *Screen:* Home at dusk. Lucita walks down the sidewalk with a paper bag, the same one from Beat 2. Jase stands by the car. Letterbox.
-- *Text:* Lucita: "I needed you to *show up,* Jase. Not just for the jobs."
+- *Text:* Lucita: "You were great on the jobs, Jase. I needed you the rest of the time."
 - *Callback:* if the oat milk was never resolved, she adds, without turning around: "And it was the green cap."
 
 **Credits** *(frame 4)*

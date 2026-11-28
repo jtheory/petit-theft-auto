@@ -20,8 +20,8 @@ window.game = game; // for poking at from the console
 
 const TIPS = [
   'TIP: Partners appreciate thoughtful gestures. Remember birthdays.',
-  'TIP: Grout is load-bearing emotionally.',
-  'TIP: The radio plays one song per station. This is intentional.',
+  'TIP: Hurricane season is June through November. Plan accordingly.',
+  'TIP: If there is a gator in your pool, it is the gator\'s pool now.',
   'TIP: Answer your mother.',
 ];
 

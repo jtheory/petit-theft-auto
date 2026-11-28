@@ -108,7 +108,7 @@ export default {
       sponsor: 'Eternal Shores Fellowship & Vacation Ownership', bed: 'organ',
       lines: [
         ['Pastor Randy', 'randy', 'Have you ever stood on a beach at sunset and thought: I want this forever?'],
-        ['Pastor Randy', 'randy', "At Eternal Shores Fellowship and Vacation Ownership, forever isn't a promise. It's a payment plan."],
+        ['Pastor Randy', 'randy', "At Eternal Shores Fellowship and Vacation Ownership, forever comes in easy monthly payments."],
         ['Pastor Randy', 'randy', "The Lord said, in my Father's house are many rooms. And Eternal Shores said: what if you owned one week a year of one of them?"],
         ['Pastor Randy', 'randy', 'Eternal Shores. Your salvation. Your square footage.'],
         ['Fine print', 'fine', 'Oceanview means view of a body of water, including retention ponds. Ownership is perpetual and cannot be exited in this life or the next. Eternal Shores is not responsible for Rapture-related scheduling conflicts.'],
@@ -154,7 +154,7 @@ export default {
         { song: 'midnight', loops: 3 },
         { ad: 'primal' },
         { song: 'midnight', loops: 2 },
-        { label: 'DJ Nova', lines: [['Nova', 'nova', 'Neon eighty-eight point eight. If the sky were a song, it would be this one. It is this one.']] },
+        { label: 'DJ Nova', lines: [['Nova', 'nova', 'Neon eighty-eight point eight. Sunset hours, all night long. Here it is again.']] },
         { song: 'midnight', loops: 3 },
         { ad: 'cod' },
       ],
@@ -163,7 +163,7 @@ export default {
       id: 'gator', freq: '97.3', band: 'FM', name: 'WGTR "The Gator"', tagline: 'Swamp rock', bed: 'mudflap',
       program: [
         { song: 'mudflap', loops: 3 },
-        { label: 'Fishing report', lines: [['Boone', 'boone', 'Fishing report. Red snapper biting off Pelican Key. Also the silver ghost-bass, which has never been photographed. Bring a net and an open mind.']] },
+        { label: 'Fishing report', lines: [['Boone', 'boone', 'Fishing report. Red snapper biting off Pelican Key. Also the silver ghost-bass, which has never been photographed. Bring a net and a witness.']] },
         { song: 'mudflap', loops: 3 },
         { ad: 'chuck' },
         { song: 'mudflap', loops: 2 },

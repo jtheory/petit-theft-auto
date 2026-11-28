@@ -14,7 +14,7 @@
 import { sfx } from '../audio/sfx.js';
 import { makeChatter } from '../game/say.js';
 
-export const LEVEL_NAMES = ["It's Been a While", 'Complicated', 'Seeing Where It Goes', 'Something Real', 'All In'];
+export const LEVEL_NAMES = ["It's Been a While", 'Complicated', 'Seeing Where It Goes', 'Pretty Serious', 'All In'];
 
 const REACTIONS = {
   neon:    [['LUCITA', 'Fine. The sunset one.', 'lucita']],
@@ -294,7 +294,9 @@ export default async function comingHome(game, radio) {
   }
   if (!f.roofFixed) {
     await say('LUCITA', 'Is that a pot?', 'lucita');
-    await say('JASE', "It's load-bearing.", 'jase');
+    await say('JASE', "It's temporary.", 'jase');
+    await say('LUCITA', 'Since when?', 'lucita');
+    await say('JASE', 'March.', 'jase');
   }
   ui.letterbox(false);
   ui.hud({ hearts: state.hearts, money: state.money, time: '7:03 PM' });

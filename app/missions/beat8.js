@@ -104,7 +104,7 @@ export default async function ending(game, radio) {
       await say('JASE', '...Yeah.', 'jase');
       await say('JASE', "We weren't there for each other. Either of us.", 'jase');
       await say('LUCITA', 'No. We weren\'t.', 'lucita');
-    } else await say('LUCITA', 'I needed you to show up, Jase. Not just for the jobs.', 'lucita');
+    } else await say('LUCITA', "You were great on the jobs, Jase. I needed you the rest of the time.", 'lucita');
     if (f.ring === 'promised' || f.ring === 'got') {   // said without turning around
       game.tween(w, 'lx', 150, 2000, 'linear');
       await game.wait(1200);

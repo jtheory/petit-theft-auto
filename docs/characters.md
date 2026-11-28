@@ -15,7 +15,7 @@ Look and feel echo the outlaw-couple archetype at a glance, drawn our own way. N
 
 - **Sprite:** brown hair, short beard, gray tank, jeans, a tattoo sleeve on one arm.
 - **Voice:** earnest, a little too proud of small gestures. Calls his mother.
-- **Arc:** spent three years waiting and fixing the house. Wants to prove he can show up.
+- **Arc:** spent three years waiting and fixing the house. Wants her to come home to something.
 
 ## The car
 

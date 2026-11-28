@@ -32,7 +32,7 @@ export default async function inDeepWater(game, radio) {
   sfx.play('card');
   await ui.card('Mission 5  ·  Bayside Yacht Club', 'In Deep Water', 3000);
   ui.letterbox(false);
-  await say('JASE', "It's not stealing. It's a test drive.", 'jase');
+  await say('JASE', "We'll bring it back. Probably.", 'jase');
   await say('LUCITA', 'They named a fishing boat Reel Estate?', 'lucita');
   await say('LUCITA', "...I hate that that's clever.", 'lucita');
   let fill = ui.prompt('RAPID TAP', 'Hotwire it');

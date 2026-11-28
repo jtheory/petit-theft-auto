@@ -243,11 +243,11 @@ export default async function theJob(game, radio) {
   sfx.play('hammer');
   ui.dim(true, 0.3);
   await say('RUDY', "Change of plans. Eternal Shores wants two million by Friday. I'm taking half.", 'rudy');
-  await say('RUDY', "Nothing personal. The maintenance fees are spiritual AND financial.", 'rudy');
+  await say('RUDY', "Nothing personal. The maintenance fees went up again.", 'rudy');
   if (L) {
     await say('JASE', "(whispering) I can get the gun. Say the word.", 'jase', { italic: true, keep: true, hold: 300 });
     ui.choices('Rudy has a gun', [
-      ['lucita', 'Talk him down', 'Your words. Choose them well.'],
+      ['lucita', 'Talk him down', 'Rudy owes you. Remind him.'],
       ['pay', 'Let Rudy change the deal', 'Nobody gets hurt.'],
       ['jump', 'Give Jase the word', 'He thinks he can get the gun.'],
     ]);
@@ -284,7 +284,7 @@ export default async function theJob(game, radio) {
       take = 1050000;
       await putAway();
       await say('JASE', '...Remind me never to owe you anything.', 'jase');
-      heart(1, 'Relationship ↑', 'Jase let you handle it. You handled it.');
+      heart(1, 'Relationship ↑', 'Jase trusted you. Rudy folded.');
     } else {
       f.trusted = 'talkFailed';
       await say('RUDY', "Nice try. I'm still taking half.", 'rudy');
@@ -310,13 +310,13 @@ export default async function theJob(game, radio) {
     await say('LUCITA', 'Rudy. Who drove your brother to the hospital at four in the morning? Three times?', 'lucita');
     game.tween(vt, 'lower', 0.45, 900, 'out');
     await say('RUDY', '...You did.', 'rudy');
-    await say('LUCITA', "And you're buying a week a year of forever. You want to show up to forever owing me?", 'lucita');
+    await say('LUCITA', "And you're buying a week a year of forever. You want to spend it owing me?", 'lucita');
     game.tween(vt, 'lower', 0.9, 900, 'out');
     await say('RUDY', "...Yeah, okay. That's fair. That's fair.", 'rudy');
     ui.dim(false);
     take = 1050000;
     await putAway();
-    heart(1, 'Relationship ↑', 'You let her handle it. She handled it.');
+    heart(1, 'Relationship ↑', 'You trusted her. Rudy folded.');
     await game.wait(1800);
   } else if (f.trusted === 'pay') {
     await say('JASE', "Fine. Take it. Nobody's getting shot over a condo.", 'jase');
@@ -424,7 +424,7 @@ const TALK = [
   ] },
   { rudy: 'That was different. That was family.', opts: [
     ['shame', 'Your brother would be ashamed of you.', 'Leave him out of this.', false],
-    ['forever', "And you're buying a week a year of forever. You want to show up to forever owing me?", "...I hadn't thought about forever like that.", true],
+    ['forever', "And you're buying a week a year of forever. You want to spend it owing me?", "...That's a long time to owe you.", true],
     ['scam', 'Eternal Shores is a scam, Rudy.', "Don't. Don't talk about Eternal Shores.", false],
   ] },
   { rudy: 'But they want it Friday.', opts: [
