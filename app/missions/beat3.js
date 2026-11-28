@@ -58,14 +58,14 @@ export default async function lateNightSpecial(game, radio) {
   await game.wait(600);
 
   // ---------------- Inside ----------------
-  const st = { masks: f.approach !== 'buy', guns: false, blush: false };
+  const st = { masks: f.approach !== 'buy', guns: false, blush: false };   // blush: Benny's recognized Jase
   game.setScene(a => {
     a.storeInterior();
     a.sprite(a.CLERK, 128, 166); a.counter();
     a.sprite(st.masks ? a.LUCITA_MASK : a.LUCITA_CASUAL, 44, 222);
     a.sprite(st.masks ? a.JASE_MASK : a.JASE, 70, 226);
     if (st.guns) { a.pistol(62, 238); a.pistol(86, 242); }
-    if (st.blush) a.R(78, 226, 4, 4, '#ff5d8f');
+    if (st.blush) { a.R(89, 224, 2, 2, '#bfeaff'); a.R(88, 226, 4, 3, '#bfeaff'); a.R(89, 229, 2, 1, '#8fcfee'); }   // a sweat drop: Benny knows him
   });
   ui.dim(false);
   sfx.play('textPing');   // the door chime
