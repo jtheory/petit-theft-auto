@@ -10,6 +10,9 @@ python3 -m http.server -d app 8000
 ```
 
 Open http://localhost:8000 on your phone (same Wi-Fi, use the computer's IP) or in a desktop browser.
+The first screen (the warning, which also unlocks sound) offers to install it as an app: a button where the browser
+supports it (Chrome/Edge/Android, via `beforeinstallprompt`), Share → Add to Home Screen instructions on iOS, and nothing
+once it's running installed.
 On desktop the game shows a "please steal a phone" gate; tap through it, or add `?desktop` to the URL.
 Progress is saved in `localStorage`; run `game.reset()` in the console to start over.
 

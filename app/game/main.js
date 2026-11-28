@@ -40,6 +40,34 @@ if (params.has('mission')) {
   game.state.flags = { roofFixed: false, grouted: true, porchPainted: true, ma: 'ignored', ...game.state.flags };
 }
 
+// Installing as an app. Chrome/Edge/Android hand us a prompt to show on a tap; iOS has no API, only Share →
+// Add to Home Screen, so there we just say how. Nothing shows once it's running as the installed app.
+let installPrompt = null, onInstallable = () => {};
+addEventListener('beforeinstallprompt', e => { e.preventDefault(); installPrompt = e; onInstallable(); });
+const installed = () => matchMedia('(display-mode: fullscreen), (display-mode: standalone)').matches || navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+
+function installLine(el) {
+  const box = el.querySelector('.inst');
+  const render = () => {
+    if (installed()) box.innerHTML = '';
+    else if (installPrompt) box.innerHTML = '<button class="ib">Install the app</button><span>Full screen. Works offline.</span>';
+    else if (isIOS()) box.innerHTML = '<span>Best as an app: tap Share <b>⎙</b>, then <b>Add to Home Screen</b>.</span>';
+  };
+  render();
+  onInstallable = render;
+  // the button is its own tap: keep it from also counting as "tap to continue"
+  for (const t of ['pointerdown', 'pointerup']) box.addEventListener(t, e => { if (e.target.closest('.ib')) e.stopPropagation(); });
+  box.addEventListener('click', async e => {
+    if (!e.target.closest('.ib') || !installPrompt) return;
+    const p = installPrompt;
+    installPrompt = null;
+    p.prompt();
+    const { outcome } = await p.userChoice;
+    box.innerHTML = outcome === 'accepted' ? '<span>Installing. Open it from your home screen.</span>' : '';
+  });
+}
+
 function isPhone() {
   return matchMedia('(pointer: coarse)').matches || new URLSearchParams(location.search).has('desktop');
 }
@@ -61,8 +89,10 @@ async function warning() {
   game.setScene(a => a.R(0, 0, 180, 320, '#000'));
   ui.el('warning', 'warning', `<div class="wh">WARNING</div>
     <div class="wt">This game contains scenes of crime, romance, and home improvement. Player discretion is advised.</div>
-    <div class="wp">Headphones recommended.</div><div class="cont">Tap to continue</div>`);
+    <div class="wp">Headphones recommended.</div><div class="inst"></div><div class="cont">Tap to continue</div>`);
+  installLine(document.querySelector('.warning'));
   await game.input.tap();
+  onInstallable = () => {};
   await audioCore().start();
   const pad = await playLoop('pad', { vol: 0.9, fadeIn: 2 });
   ui.hide('warning');
