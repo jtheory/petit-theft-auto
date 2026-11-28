@@ -51,11 +51,22 @@ export class UI {
     await sleep(500);
   }
 
+  // A mission's title card. If this.switchTo is set (missions either of them can play), it carries a
+  // "Switch to …" button; tapping it throws { switchLead } so the game can restart the mission as the other one.
   async card(kicker, title, ms = 3200, opts = {}) {
+    const sw = this.switchTo;
     const e = this.el('card', 'mission' + (opts.top ? ' top' : ''),
-      `<div class="kicker">${esc(kicker)}</div><div class="title">${esc(title).replace(/\n/g, '<br>')}</div><div class="rule"></div>`);
-    await sleep(ms);
+      `<div class="kicker">${esc(kicker)}</div><div class="title">${esc(title).replace(/\n/g, '<br>')}</div><div class="rule"></div>` +
+      (sw ? `<div class="sw">Switch to ${esc(sw)}</div>` : ''));
+    const btn = e.querySelector('.sw');
+    const switched = new Promise(resolve => {
+      if (!btn) return;
+      btn.addEventListener('pointerdown', ev => ev.stopPropagation());
+      btn.addEventListener('pointerup', ev => { ev.stopPropagation(); resolve(true); });
+    });
+    const hit = await Promise.race([sleep(sw ? ms + 1200 : ms).then(() => false), switched]);
     this.hide('card');
+    if (hit) throw Object.assign(new Error('switch lead'), { switchLead: true });
     await sleep(400);
     return e;
   }

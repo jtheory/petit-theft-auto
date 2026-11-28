@@ -144,8 +144,9 @@ export default async function lowTide(game, radio) {
   ui.hud({ hearts: state.hearts, money: state.money, time: '6:04 AM' });
   ui.dim(false);
   if (L && date.coffee) {
-    await say('JASE', 'Cafecito? From the window?', 'jase');
+    await say('JASE', 'You got cafecitos!', 'jase');
     await say('LUCITA', "Don't make it a thing.", 'lucita');
+    await say('JASE', "I'm making it a thing.", 'jase');
   } else if (L) {
     await say('JASE', '...Should we have gotten coffee?', 'jase');
     await say('LUCITA', 'Yes.', 'lucita');

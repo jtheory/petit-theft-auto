@@ -29,9 +29,10 @@ const TESTS = {
   'm5-yes':  { n: 5, picks: [0, 0] },
   'm5-ignore': { n: 5, picks: [2, 0] },
   'm5-lucita': { n: 5, lead: 'lucita', picks: [], expect: { 'flags.ring': 'got', 'flags.lookout.route': true, money: 2352 } },
-  'm5-lucita-idle': { n: 5, lead: 'lucita', picks: [], regionsAfter: 999, expect: { 'flags.ring': 'unseen', 'flags.lookout.route': false } },
+  'm5-lucita-idle': { n: 5, lead: 'lucita', picks: [], ignore: ['scout'], expect: { 'flags.ring': 'unseen', 'flags.lookout.route': false } },
   m6:        { n: 6, picks: [] },
   'm6-lucita': { n: 6, lead: 'lucita', picks: [] },
+  'm6-miss':  { n: 6, picks: [], missChannel: 1, expect: { 'flags.channelBusts': 1, 'flags.hardLeft': false } },
   'm7-L-talk': { n: 7, lead: 'lucita', picks: [0, 0, 0, 1, 2], expect: { 'flags.trusted': 'lucita', 'flags.take': 1050000, hearts: 3 } },
   'm7-L-talkfail': { n: 7, lead: 'lucita', picks: [0, 0, 1, 0, 0], expect: { 'flags.trusted': 'talkFailed', 'flags.take': 700000, hearts: 2 } },
   'm7-L-pay': { n: 7, lead: 'lucita', picks: [1, 1], expect: { 'flags.trusted': 'pay', 'flags.take': 700000 } },
@@ -43,6 +44,7 @@ const TESTS = {
   'm8-lucita-together': { n: 8, picks: [], hearts: 3, flags: { start: 'lucita' }, expect: { 'flags.ending': 'Still Here' } },
   chase:     { scenario: 'chase' },
   continue:  { page: 'continue' },
+  switch:    { page: 'switch' },
 };
 
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.webmanifest': 'application/manifest+json' };
@@ -79,8 +81,29 @@ async function continueTest(browser, base) {
   return { ok: cont === 3 && fresh === 1, summary: `continue → mission ${cont}, new game → mission ${fresh}` };
 }
 
+// A new game starts as Jase; the Mission 1 title card's "Switch to Lucita" restarts it as hers.
+async function switchTest(browser, base) {
+  const p = await browser.newPage({ viewport: { width: 360, height: 640 } });
+  const errors = [];
+  p.on('pageerror', e => errors.push(e.message));
+  await p.goto(base + '/sfx.html');
+  await p.evaluate(() => localStorage.removeItem('pta-save-v1'));
+  await p.goto(base + '/index.html?desktop&skip');
+  await p.waitForSelector('.mission.show .sw', { timeout: 15000 });
+  const label = await p.textContent('.mission .sw');
+  await p.click('.mission .sw');
+  await p.waitForTimeout(6000);   // her cold open
+  const st = await p.evaluate(() => ({ lead: game.state.lead, card: document.querySelector('.mission.show .title')?.textContent ?? null, cold: document.querySelector('.cold')?.textContent ?? '' }));
+  await p.waitForSelector('.mission.show .sw', { timeout: 15000 });
+  const label2 = await p.textContent('.mission .sw');
+  await p.close();
+  const ok = label === 'Switch to Lucita' && st.lead === 'lucita' && label2 === 'Switch to Jase' && !errors.length;
+  return { ok, summary: `card said "${label}", then lead=${st.lead}, her card says "${label2}"${errors.length ? ' · ' + errors.join(' | ') : ''}` };
+}
+
 async function runOne(browser, base, name, t) {
   if (t.page === 'continue') return continueTest(browser, base);
+  if (t.page === 'switch') return switchTest(browser, base);
   const p = await browser.newPage({ viewport: { width: 360, height: 640 } });
   const errors = [];
   p.on('pageerror', e => errors.push(e.message));

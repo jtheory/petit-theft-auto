@@ -86,15 +86,16 @@ Mission 1 can't be failed, but it can be done badly. Results are saved as flags 
 
 ## Beat 1 (Lucita): Time Served
 
-A new game asks who you start as. Starting as Lucita swaps Beat 1 for her last evening inside; from Beat 2 on
-the story is the same (Beat 2 is always Jase's).
+**Who you play:** every mission but the finale has a version for each of them. A new game starts as Jase; you keep
+playing whoever you played last. Each mission's title card has a "Switch to Lucita" / "Switch to Jase" button that
+restarts the mission as the other one (nothing about the mission is spoiled; there's no separate pick screen).
 
 **As built** (`app/missions/beat1-lucita.js`):
 - *Cold open:* `Port Mangrove Correctional. 1,094 days. One to go.` Card **Time Served**.
 - Guard (Earl, offscreen): "Caminito. Lights out at ten. Pack your stuff." / Lucita: "It's one bag, Earl." HUD shows her commissary, $11.
 - **Pack up** (any order, same verbs as Jase's repairs): HOLD to peel the photo off the wall (the porch, back when it was blue: "The porch. Before it went gray."), RAPID TAP to stack his letters (`Every one he sent.`), SWIPE to cross off the last day.
 - **The phone** ("Phone's free, Caminito. Five minutes."). What she does decides the house tomorrow; Jase's half happens offscreen on his $12:
-  - *Call his mother:* Ma is thrilled ("Are they feeding you in there?"), reports he's thin, and has her send him $10 "for food" (HOLD; commissary $11 → $1). "I'll talk to him about that house." / "Don't tell him I called." / "I would never." → all three repairs, Jase has $2. In Beat 2 Ma texts him: "LUCITA CALLED ME!! she sent u $10. buy a vegetable". Credits: Ma, "Lucita called her".
+  - *Call his mother:* Ma is thrilled ("Are they feeding you in there?"), reports he's thin, and Lucita offers to send him ten dollars for food. Ma takes over: "Oh, baby. He won't take it from you. Too proud. He takes it from me." / "I'll send it. And that house. Don't you worry. I'll talk to him about that house." / "Don't tell him I called." / "I would never." The phone reads "Jase's Ma". → all three repairs, Jase has $2. In Beat 2 Ma texts him: "LUCITA CALLED ME!! sent u $10. buy a vegetable". Credits: Ma, "Lucita called her".
   - *Call Jase:* he's caught off guard; she lists the roof and the grout; he cuts her off ("I got it. Roof. Grout. I got it." / "...I gotta go."). He does exactly that and leaves the porch gray. In Beat 2: "It's still standing." / "Roof and grout. Like you said." / "...Yeah. Like I said."
   - *Walk past it:* "No calls?" / "He knows when." He does what $12 buys: porch and grout. The roof still leaks (the pot in Beat 2), but the porch is blue.
 - Night: moonlight through the bars, one inner line by call, then "Three years. I wonder if the porch is still gray."
@@ -152,11 +153,10 @@ the story is the same (Beat 2 is always Jase's).
 - **The porch:** porch painted → "You remembered." and the first heart. Not painted → "It's still standing." and "Relationship unchanged — She let you. She's thinking about it." Pot present → "Is that a pot?" / "It's load-bearing."
 - **End card:** `Relationship: Level N` with the level name (0 is "It's Been a While").
 
-**As Lucita** ("Who leads?": he picks her up / she walks out):
+**As Lucita:**
 - Guard: "Caminito. Try not to come back." The gate buzzes; HOLD to walk out (every step is yours). "You kept your father's car." / "It kept me." He opens her door; HOLD to get in.
 - The drive: Jase drives, you have the radio (SWIPE). He comments once per station ("The sunset one. Good.", "You loved this one.", "Merle kept me company. Three years of Merle.", "...Okay, maybe not this."); the "still playing this song" exchange is the same. Leave it alone and he puts on Smooth Seniors (`Jase changed the station.`). Change away from it and he lets you: "Yeah. Okay. Your pick." (`drive.jasePicked`, credits: "Jase's pick (DJ Merle)").
 - The porch is the same, with HOLD to take his hand. If she called Ma from inside (either lead): "My mother says you called her." / "She said she would never."
-- "Who leads?" marks whoever you picked last ("Last time"), so it's easy to play one of them all the way through.
 
 ## Relationship ladder
 
@@ -225,7 +225,7 @@ Hearts go down for: dismissive replies (👍), ignoring texts, trusting Rudy, sk
 - **Radio:** Talk 1490 covers the porch (HOA) before this mission and the robbery after it.
 - Balance (simulated): 1 star comfortable, 2 stars tight, 3 stars usually needs a retry; doing nothing is busted in about 8 seconds.
 
-**As Lucita** ("Who leads?": he drives / she drives):
+**As Lucita:**
 - She picks the approach; Jase reacts ("Quiet. Got it." / "Yes. YES. Can I do the yelling?" / "Can I get a slushie?"). Buying first, she buys his slushie ("One slushie. Blue. For him." / "Does he still want the slushie?" / "...Yes." / "Jase."). Benny still recognizes Jase.
 - She drives the chase; Jase rides and calls the turns. His lines: "Go. Go go go go.", "Lucita! That's my dad's car!" (first car hit), "YES. Like that!" / "Where did you learn to drive like that?". Busted: "I'm not mad. I'm a little mad." / "Left. Is the one. On the left."; wrecked: "That was my dad's car, Lucita."
 - Car wash: "...Did we just get the car washed?" / "Two birds." / "The top was down, Lucita."
@@ -266,10 +266,10 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 - **Manatee:** at about 70% it surfaces. HOLD to sit still (within 7 seconds): it stays, "I'd hate them with you.", +1 heart ("A manatee was involved."). Fidget: "It left. You have to be still sometimes, Jase."
 - **End card:** DATE COMPLETE, "Mangroves paddled: 1 of 1", relationship level.
 
-**As Lucita** (a "Who leads?" pick before the date; it's the first mission that offers one):
+**As Lucita:**
 - She texts Jase: "that mangrove spot from ur letters. tomorrow?" (what he'd like: "YES" / "wait really?" / "i'll pick u up. 5:45"), or "brunch tomorrow? bottomless mimosas" (he talks her round: "or. hear me out" / "the mangrove spot? i found it again"), or doesn't ask (`DATE SKIPPED` / "He would have said yes."; the finale line becomes Jase's "We never did see the mangroves.").
 - 5:48 AM, the walk-up window outside her sister's building: TAP to grab two cafecitos before the convertible pulls up, then HOLD to get in.
-- At the dock: "Cafecito? From the window?" / "Don't make it a thing." (or "...Should we have gotten coffee?" / "Yes.").
+- At the dock: "You got cafecitos!" / "Don't make it a thing." / "I'm making it a thing." (or "...Should we have gotten coffee?" / "Yes.").
 - Paddling and the manatee are the same; Jase gets the teasing lines ("Other side, Lucita."; if it leaves: "You have to be still sometimes." / "Don't.").
 
 ---
@@ -316,9 +316,9 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 - **Escape:** "Did you get it?" / "The safe? Yeah." / "Jase." Got the ring: "That's hers. That's really hers.", +1 heart. Promised and didn't: "You said you were on it.", -1. Said no time and didn't: no change. Ignored her: -1. End card: $2,340, "Marisol's ring: recovered." or "still in the window."
 - Tested: rhythm opens the safe with about 11 seconds left; holding nonstop gets busted.
 
-**As Lucita: lookout** ("Who leads?" pick: he cracks the safe / she keeps lookout):
+**As Lucita: lookout**
 - Out front in the convertible at 2 AM, across from the shop. The car radio plays; SWIPE to change station. Jase drills on his own clock (about 26 seconds; a "Safe" bar).
-- **Scout:** TAP the alley and she walks over: `Escape route: The alley cuts through to Bayshore.` Then the front window lights up as a second spot: she sees Marisol's ring (it glints) and texts him ("grab it on ur way out??").
+- **Look around** (a button, under a "SWIPE ← → for the radio" tip; what she finds is a surprise): the first time she walks to the alley: `Escape route: The alley cuts through to Bayshore.` The second time she checks the front window: Marisol's ring (it glints), and she texts him ("grab it on ur way out??").
   - Still inside: "❤️ on it". He comes out by the window and pops the case. In the car: "...And this." / "That's hers. That's really hers." +1 heart.
   - Already out: "i'm already out" / "sorry babe". "I was already out. I'm sorry." / "...It's still there. Next time." No change.
   - Never scouted the window: the ring stays (credits: "Never spotted").
@@ -364,10 +364,10 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 
 - **Marina:** "It's not stealing. It's a test drive." "They named a fishing boat Reel Estate?" / "...I hate that that's clever." RAPID TAP to hotwire.
 - **Searchlight (top-down):** DRAG anywhere to steer the boat (it follows your finger at a boat's speed). The helicopter's round light roams after you with a lag and a wander, and every few seconds lunges at a spot near you ("Here it comes!"). The police boat chugs along the bottom, drifting under you; its headlight counts too ("Not toward the cops, Jase!"). "Spotted" never drains: every second in either light gets them closer to identifying you. Survive 25 seconds. The boat is a bit slower than the light's lunges, and the lunges aim where you're heading, so you have to keep changing direction. "Spotted" fills while lit and never drains; full = BUSTED (Lucita: "They have a helicopter, Jase." / "Stay. Out. Of. The. Light." / "It is a very big light."), retry. The light sweeps in from off-screen, follows with a lag and a sway, and speeds up over time. The trick: move away from it, and when pinned at an edge, cross under it fast.
-- **Hard left:** top-down. An opening in the left bank (a side channel) slides down toward the boat; SWIPE ← while it's beside you and the boat swings left into it, then the view cuts to the narrow side channel. Too early: "Not yet!". Miss it: "LEFT, Jase. The channel was on the LEFT." (no penalty). Then the escape-room coupon exchange.
+- **Hard left:** top-down. An opening in the left bank (a side channel) slides down toward the boat; SWIPE ← while it's beside you and the boat swings left into it, then the view cuts to the narrow side channel. Too early: "Not yet!". Miss it: "LEFT, Jase. The channel was on the LEFT." and the cutters catch you in open water: BUSTED, retry the turn (counted in the credits' times busted). Then the escape-room coupon exchange.
 - **Lost them:** WANTED: you're clear. "That felt fun." +1 heart ("Shared near-death experience."). End card: "Boats returned: 0".
 
-**As Lucita** (he drives the boat / she drives the boat): she steers; Jase shouts the warnings ("Not toward the cops, Lucita!"), misses get "LEFT, Lucita.", and he gets "Lucita, if we die out here—" / "...escape room."
+**As Lucita:** she steers; Jase shouts the warnings ("Not toward the cops, Lucita!"), misses get "LEFT, Lucita.", and he gets "Lucita, if we die out here—" / "...escape room."
 
 ---
 
@@ -423,7 +423,7 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 - **Betrayal:** set up in the crew scene (Rudy on the phone: he owes Eternal Shores). In the vault Rudy breaks the deal: Eternal Shores wants two million by Friday, so he's taking half. Lucita whispers: "I can talk him down. Leave it to me." Let Lucita handle it ("Fingers crossed."): she reminds him who drove his brother to the hospital, and asks if he wants to show up to forever owing her; Rudy folds, +1 heart, $1,050,000. Let Rudy change the deal ("Nobody gets hurt."): $700,000, no heart change ("I had it, Jase."). Jump him ("You can get the gun away if you're fast."): RAPID TAP 9 times in 2.2 seconds and you get the gun ($1,050,000, no heart change, "Don't ever do that again."); too slow and it goes off into the ceiling (+1 siren), Rudy runs with half, $700,000, -1 heart.
 - **Getaway:** the Mission 3 chase in daylight, stars +2 for the alarm (difficulty capped at 3), BUSTED/WRECKED/retry with Tina's line.
 
-**As Lucita** (he drives the getaway / she runs the crew):
+**As Lucita:**
 - In the vault Jase whispers: "I can get the gun. Say the word." Choices: Talk him down ("Your words. Choose them well.") / Let Rudy change the deal / Give Jase the word.
 - **Talk him down** is played: three exchanges, pick her line each time.
   1. "Who drove your brother to the hospital at four in the morning? Three times?" (lands: "...You did.") / "Put it down, or I put you down." / "Two million? For a timeshare?"

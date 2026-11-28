@@ -188,12 +188,11 @@ export default async function lateNightSpecial(game, radio) {
   music.stop(1.5);
 
   // ---------------- The car wash ----------------
-  const w = { cx: -100, foam: 0, px: 200 };
+  const w = { cx: -100, foam: 0, px: 200 };   // px: the cruiser (off screen until it passes)
   game.setScene((a, t) => {
     a.carWash(t, w.foam);
     a.convertible(Math.round(w.cx), 214, riders);
-    if (w.px < 190) a.policeCar(Math.round(w.px), 300);
-    if (w.px < 190) a.sirenGlow();
+    if (w.px > -90 && w.px < 190) { a.policeCar(Math.round(w.px), 300, true); a.sirenGlow(); }
   });
   ui.hud({ hearts: state.hearts, money: state.money, time: '11:58 PM', wanted: stars, minimap: false });
   ui.dim(false);
@@ -202,11 +201,12 @@ export default async function lateNightSpecial(game, radio) {
   sfx.play('wash');
   game.tween(w, 'foam', 1, 1500);
   await game.wait(600);
-  w.px = 190;
+  w.px = -89;   // drives right past the car wash
   sfx.play('siren');
-  await game.tween(w, 'px', -90, 2400, 'linear');
+  await game.tween(w, 'px', 189, 2400, 'linear');
+  w.px = 200;
   ui.hud({ hearts: state.hearts, money: state.money, time: '11:58 PM', minimap: false });
-  ui.el('lost', 'passed', '<div class="big" style="margin-top:110px;font-size:24px;color:#9be37a;text-shadow:0 2px 0 #1b3a12">WANTED: you&rsquo;re clear</div>');
+  ui.el('lost', 'passed', '<div class="big clear">WANTED: you&rsquo;re clear</div>');
   await game.wait(1800);
   ui.hide('lost');
   if (L) {

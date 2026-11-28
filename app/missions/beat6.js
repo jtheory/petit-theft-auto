@@ -8,7 +8,7 @@
 //               full = BUSTED, retry. Survive about 25 seconds.
 //   channel     an opening in the left bank slides toward you; SWIPE ← while it's beside you. The boat turns
 //               into it and the view cuts to the narrow side channel.
-//   channel     SWIPE ↑ for "hard left" into the channel (miss it and you get yelled at, nothing worse)
+//               Miss it and the cutters catch you in open water: BUSTED, retry the turn (f.channelBusts).
 //   lost them   +1 heart ("That felt fun.")
 // As Lucita (state.lead): she drives; Jase shouts the warnings and gets the "if we die out here" line.
 
@@ -77,38 +77,54 @@ export default async function inDeepWater(game, radio) {
   });
   ui.hud({ hearts: state.hearts, money: state.money, time: '9:43 PM', wanted: 3, minimap: false });
   await say('JASE', "There's a channel coming up on the left. Tide's too low for the cutters.", 'jase', { passive: true, hold: 200 });
-  ch.gapY = 100;
-  sfx.play('prompt');
-  ui.prompt('SWIPE ←', 'Hard left, when the channel is beside you', 'high');
   const beside = () => ch.gapY !== null && ch.gapY < BOAT_Y - 4 && ch.gapY + GAP_H > BOAT_Y + 4;
-  let saidWait = false;
-  const turned = await new Promise(r => {
-    input.waiter = { up(g) {
-      if (g.dx > -35 || Math.abs(g.dx) < Math.abs(g.dy)) return;
-      if (beside()) { input.waiter = null; r(true); }
-      else if (ch.gapY + GAP_H <= BOAT_Y + 4 && !saidWait) { saidWait = true; say(P[0], 'Not yet!', P[1], { passive: true, hold: 300 }); }
-    }, down() {}, move() {}, done() {} };
-    const watch = setInterval(() => { if (ch.gapY > BOAT_Y + 4) { clearInterval(watch); r(false); } if (!input.waiter) clearInterval(watch); }, 50);
-  });
-  input.waiter = null;
-  ui.prompt(null);
-  f.hardLeft = turned;
-  if (turned) {
-    ch.gone = true;   // the opening stops where it is; the boat swings left into it
-    sfx.play('screech');
-    ch.boatY = BOAT_Y;
-    game.tween(ch, 'angle', -Math.PI / 2, 450, 'out');
-    game.tween(ch, 'boatY', ch.gapY + GAP_H / 2, 450, 'out');
-    await game.wait(250);
-    await game.tween(ch, 'boatX', -30, 650, 'linear');
-    // cut to the side channel: narrow, mangroves close on both sides, heading up again
-    ui.dim(true, 1);
-    await game.wait(250);
-    Object.assign(ch, { narrow: true, gapY: null, boatX: 90, boatY: BOAT_Y, angle: 0 });
-    ui.dim(false);
-    await game.wait(400);
+  f.channelBusts = 0;
+  let turned = false;
+  while (!turned) {
+    ch.gapY = 100;
+    sfx.play('prompt');
+    ui.prompt('SWIPE ←', 'Hard left, when the channel is beside you', 'high');
+    let saidWait = false;
+    turned = await new Promise(r => {
+      input.waiter = { up(g) {
+        if (g.dx > -35 || Math.abs(g.dx) < Math.abs(g.dy)) return;
+        if (beside()) { input.waiter = null; r(true); }
+        else if (ch.gapY + GAP_H <= BOAT_Y + 4 && !saidWait) { saidWait = true; say(P[0], 'Not yet!', P[1], { passive: true, hold: 300 }); }
+      }, down() {}, move() {}, done() {} };
+      const watch = setInterval(() => { if (ch.gapY > BOAT_Y + 4) { clearInterval(watch); r(false); } if (!input.waiter) clearInterval(watch); }, 50);
+    });
+    input.waiter = null;
+    ui.prompt(null);
+    if (!turned) {   // past it, in open water: the cutters have you
+      await say(P[0], `LEFT, ${driver}. The channel was on the LEFT.`, P[1], { passive: true, hold: 300 });
+      f.channelBusts++;
+      sfx.play('busted');
+      ui.dim(true, 0.55);
+      ui.el('busted', 'passed busted', `<div class="big">BUSTED</div><div class="mn">In Deep Water</div>
+        <div class="fx">The cutters caught you in open water.</div><div class="cont">Tap to retry the turn</div>`);
+      await game.wait(1200);
+      await input.tap();
+      ui.hide('busted');
+      ui.dim(false);
+      ch.gapY = null;
+      await game.wait(900);
+    }
   }
-  else await say(P[0], `LEFT, ${driver}. The channel was on the LEFT.`, P[1]);
+  f.hardLeft = f.channelBusts === 0;
+  // into the channel
+  ch.gone = true;   // the opening stops where it is; the boat swings left into it
+  sfx.play('screech');
+  ch.boatY = BOAT_Y;
+  game.tween(ch, 'angle', -Math.PI / 2, 450, 'out');
+  game.tween(ch, 'boatY', ch.gapY + GAP_H / 2, 450, 'out');
+  await game.wait(250);
+  await game.tween(ch, 'boatX', -30, 650, 'linear');
+  // cut to the side channel: narrow, mangroves close on both sides, heading up again
+  ui.dim(true, 1);
+  await game.wait(250);
+  Object.assign(ch, { narrow: true, gapY: null, boatX: 90, boatY: BOAT_Y, angle: 0 });
+  ui.dim(false);
+  await game.wait(400);
   await say(P[0], `${driver}, if we die out here—`, P[1]);
   await say(D[0], "We're not dying out here. We still have that coupon for the escape room.", D[1]);
   music.stop(2.5);
@@ -122,7 +138,7 @@ export default async function inDeepWater(game, radio) {
     if (lo.heartY !== null) a.pixelHeart(80, Math.round(lo.heartY));
   });
   ui.hud({ hearts: state.hearts, money: state.money, time: '10:02 PM', minimap: false });
-  ui.el('lost', 'passed', '<div class="big" style="font-size:22px;color:#9be37a;text-shadow:0 2px 0 #1b3a12;margin-top:-100px">WANTED: you&rsquo;re clear</div>');
+  ui.el('lost', 'passed', '<div class="big clear">WANTED: you&rsquo;re clear</div>');
   await game.wait(2200);
   ui.hide('lost');
   await say('LUCITA', '...Was that fun? That felt fun.', 'lucita');

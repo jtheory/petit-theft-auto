@@ -149,7 +149,7 @@ export default async function theJob(game, radio) {
         const dt = Math.min(0.05, (now - last) / 1000); last = now;
         if (holding && !v.fell) {
           progress += dt / 4.5;
-          v.creak += dt / 2.2;
+          v.creak += dt / 1.5;
           v.xs = v.xs.map(x => x + dt * 12);
           if (now - lastCreak > 500 && v.creak > 0.5) { lastCreak = now; sfx.play('drip'); }
           if (v.creak >= 1) {
@@ -159,7 +159,7 @@ export default async function theJob(game, radio) {
             sfx.play('crash');
             ui.toast('You fell through the ceiling', 'Doug looks up.', '#ff5a4a', 2400);
           }
-        } else v.creak = Math.max(0, v.creak - dt / 1.2);
+        } else v.creak = Math.max(0, v.creak - dt / 2.2);
         ui.el('heat', 'heat', `<span>Creak</span><div><i style="width:${Math.min(100, v.creak * 100)}%"></i></div>`);
         ui.progress('Crawl', progress * 100, 'left');
         if (progress >= 1 || v.fell) return resolve();

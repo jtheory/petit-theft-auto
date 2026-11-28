@@ -61,7 +61,7 @@ export default async function ending(game, radio) {
     game.setScene(a => {
       a.nightSky(40); a.ground(); a.house(houseState()); a.palm(10, 214); a.palm(166, 206);
       a.g.fillStyle = 'rgba(10,12,40,.35)'; a.g.fillRect(0, 0, 180, 320);
-      a.sprite(a.JASE_SIT, 70, a.SIT_Y); a.sprite(LUCITA_SIT, 96, a.SIT_Y); a.duffel(86, a.SIT_Y + 16);
+      a.sprite(a.JASE_SIT, 76, a.SIT_Y); a.sprite(LUCITA_SIT, 88, a.SIT_Y); a.duffel(108, a.SIT_Y + 16);
     });
     await radio.turnOn('seniors', { segment: 0, quiet: true });
     radio.volume(0);
@@ -155,7 +155,7 @@ async function credits(game, ending) {
   const dayOne = f.start === 'lucita' ? { ma: 'Lucita, called Ma', jase: 'Lucita, called Jase', none: 'Lucita, no calls' }[f.call] : 'Jase';
   const ring = { got: 'Recovered', promised: 'Promised (still in the window)', declined: 'Still in the window', ignored: 'Never answered her', late: 'Spotted too late', unseen: 'Never spotted' }[f.ring] ?? '—';
   const radioRow = f.drive?.jasePicked ? 'Jase’s pick (DJ Merle)' : f.drive?.radioOff ? 'Lucita turned it off' : f.drive?.lucitaPicked ? 'Lucita’s pick' : f.drive?.touchedRadio ? 'Yours' : '—';
-  const busts = (f.busts ?? 0) + (f.safeBusts ?? 0) + (f.boatBusts ?? 0) + (f.jobBusts ?? 0);
+  const busts = (f.busts ?? 0) + (f.safeBusts ?? 0) + (f.boatBusts ?? 0) + (f.channelBusts ?? 0) + (f.jobBusts ?? 0);
   const e = ui.el('credits', 'credits', `<div class="roll" style="--dur:52s">
     <div class="cr-t">Petit Theft Auto</div><div class="cr-s">A VERY SMALL CRIME EPIC</div>
     ${rows(STAFF)}

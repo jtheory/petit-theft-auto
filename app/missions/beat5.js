@@ -9,9 +9,10 @@
 //           Got it: +1 heart. Promised and didn't: -1. Said "no time" and didn't: no change. Ignored her: -1.
 // As Lucita (state.lead): you're the lookout, out front in the car. Jase drills on his own clock.
 //   radio   SWIPE to change station; it's 2 AM and you have time to kill
-//   scout   tap the alley: she walks over and finds the back way out (a clean getaway; otherwise you pass the
-//           patrol on the main road, 1 siren). Then the front window appears: she sees Marisol's ring and texts
-//           him. If he's still inside, he grabs it on the way out (+1 heart). If he's already out: too late.
+//   scout   the Look around button. First time she walks to the alley and finds the back way out (a clean
+//           getaway; otherwise you pass the patrol on the main road, 1 siren). Second time she checks the front
+//           window: Marisol's ring. She texts him; if he's still inside, he grabs it on the way out (+1 heart).
+//           If he's already out: too late.
 
 import { sfx } from '../audio/sfx.js';
 import { playLoop } from '../audio/music.js';
@@ -298,16 +299,17 @@ async function lookout(game, radio) {
     a.convertible(Math.round(L.carX), 314, L.out ? false : 'lucita');
     if (L.out) a.sprite(a.LUCITA_CASUAL, Math.round(L.lx), Math.round(L.ly) - (L.bob && Math.floor(t * 8) % 2 ? 1 : 0));
     if (L.jx !== null) { a.sprite(a.JASE_MASK, Math.round(L.jx), 200); a.duffel(Math.round(L.jx) - 12, 220); }
-    const spot = !L.scouting && L.scouted < 2 && !L.jaseOut ? art.PAWN[L.scouted === 0 ? 'alley' : 'window'] : null;
-    if (spot) { a.g.globalAlpha = 0.55 + 0.45 * Math.sin(t * 6); a.hotspot(spot[0], spot[1]); a.g.globalAlpha = 1; }
   });
   const hud = (wanted = 0) => ui.hud({ hearts: state.hearts, money: state.money, time: '2:14 AM', minimap: false, wanted });
   hud();
   ui.dim(false);
   await radio.turnOn('gator', { quiet: true });
   radio.volume(0.35, 1);
-  ui.prompt('SWIPE', 'Change the station  ·  TAP to scout', 'high');
-  setTimeout(() => ui.prompt(null), 3500);
+  const lookBtn = () => {
+    if (L.scouting || L.scouted >= 2 || L.jaseOut) ui.hide('scout');
+    else ui.el('scout', 'scout', '<div class="tip">SWIPE ← → for the radio</div><div class="btn" data-choice="scout">Look around</div>');
+  };
+  lookBtn();
 
   const chat = makeChatter(say);
   const toCar = { x: 70, y: 270 };   // where she steps out
@@ -315,6 +317,7 @@ async function lookout(game, radio) {
 
   async function scout() {
     L.scouting = true;
+    lookBtn();
     const which = L.scouted === 0 ? 'alley' : 'window';
     const [sx, sy] = art.PAWN[which];
     sfx.play('carDoor');
@@ -338,6 +341,7 @@ async function lookout(game, radio) {
     sfx.play('carDoor');
     L.out = false;
     L.scouting = false;
+    lookBtn();
   }
 
   async function textJase() {
@@ -356,13 +360,9 @@ async function lookout(game, radio) {
     up(g) {
       if (L.scouting || L.jaseOut) return;
       if (Math.abs(g.dx) > 50 && Math.abs(g.dx) > Math.abs(g.dy)) { g.dx < 0 ? radio.next() : radio.prev(); return; }
-      if (!g.tap || L.scouted >= 2) return;
-      const w = input.toWorld(g.x, g.y), spot = art.PAWN[L.scouted === 0 ? 'alley' : 'window'];
-      if (Math.hypot(w.x - spot[0], w.y - spot[1]) <= 22) scout();
+      if (g.tap && L.scouted < 2 && document.elementFromPoint(g.x, g.y)?.closest('[data-choice="scout"]')) scout();
     },
   };
-  // expose the current scouting spot to the test autoplayer, like input.pick does
-  Object.defineProperty(input.waiter, 'regions', { get: () => (!L.scouting && L.scouted < 2 && !L.jaseOut) ? [{ key: 'scout', x: art.PAWN[L.scouted === 0 ? 'alley' : 'window'][0], y: art.PAWN[L.scouted === 0 ? 'alley' : 'window'][1] }] : [] });
 
   // Jase drills on his own; the safe opens at JASE_SECS. He comes out once she's back in the car.
   await new Promise(resolve => {
@@ -375,6 +375,7 @@ async function lookout(game, radio) {
       ui.radioLive(radio.status());
       if (L.progress >= 1 && !L.jaseOut) {
         L.jaseOut = true;
+        lookBtn();
         sfx.play('register');
         ui.toast('Safe open', 'Jase is coming out.', '#9be37a', 1800);
       }

@@ -3,7 +3,8 @@
 // Pack up (three small jobs, the same verbs as Jase's repairs), then the phone. Her call decides what the
 // house looks like tomorrow. Jase's half happens offscreen, on his $12 (shingles $8, grout $3, paint $9):
 //   walk past it  -> he does what he can afford, porch and grout. The roof still leaks.
-//   call Ma       -> Ma has her send him $10 "for food", and leans on him about the house: all three.
+//   call Ma       -> she offers to send him $10 for food; Ma takes over (he'll take it from his mother), and leans
+//                    on him about the house: all three.
 //   call Jase     -> he does exactly what she listed, roof and grout, and not the porch. He's hurt.
 // Saves the same flags as Jase's Mission 1, plus f.call, so Mission 2 plays out the same way.
 
@@ -23,7 +24,7 @@ const HOUSE = {   // what Jase gets done, by her call
 export default async function timeServed(game, radio) {
   const { ui, say, input, state, art } = game;
   const f = state.flags = { ...state.flags, start: 'lucita', call: null };
-  let commissary = 11;
+  const commissary = 11;
 
   const s = { lx: 80, bob: false, photo: true, letters: true, crossed: false, night: false, spots: [] };
   game.setScene((a, t) => {
@@ -112,27 +113,18 @@ export default async function timeServed(game, radio) {
 
   if (f.call === 'ma') {
     ui.dim(true, 0.35);
-    ui.phone('Ma', 'calling…');
+    ui.phone("Jase's Ma", 'calling…');
     sfx.play('ring'); await game.wait(1600);
     sfx.play('click');
-    ui.phone('Ma', '00:01');
+    ui.phone("Jase's Ma", '00:01');
     await say('MA', 'Hello? Who is this?', 'ma');
     await say('LUCITA', "It's Lucita, Mrs. Duvalet.", 'lucita');
     await say('MA', 'Lucita! Baby! Are they feeding you in there?', 'ma');
     await say('LUCITA', "I'm out tomorrow. How is he? Really.", 'lucita');
     await say('MA', "Thin. He sounds thin on the phone. He says he's eating. He's not eating.", 'ma');
-    await say('MA', "You send him ten dollars. For food. He won't take it from me. He'll take it from you.", 'ma');
-    ui.phone(null);
-    const fill = ui.prompt('HOLD', 'Send Jase $10 from commissary');
-    await input.hold(900, p => fill(p));
-    ui.prompt(null);
-    commissary -= 10;
-    hud();
-    sfx.play('register');
-    ui.toast('Sent $10 to Jase', 'Memo: "FOR FOOD. —L"', '#9be37a', 2400);
-    await game.wait(1200);
-    ui.phone('Ma', '03:12');
-    await say('MA', "And that house. Don't you worry. I'll talk to him about that house.", 'ma');
+    await say('LUCITA', 'I could send him ten dollars. For food.', 'lucita');
+    await say('MA', "Oh, baby. He won't take it from you. Too proud. He takes it from me.", 'ma');
+    await say('MA', "I'll send it. And that house. Don't you worry. I'll talk to him about that house.", 'ma');
     await say('LUCITA', "Don't tell him I called.", 'lucita');
     await say('MA', 'I would never.', 'ma');
     sfx.play('click');
@@ -172,8 +164,7 @@ export default async function timeServed(game, radio) {
   ui.dim(false);
   sfx.play('drone');
   await game.wait(1200);
-  if (f.call === 'ma') await inner("He's going to know I called.");
-  else if (f.call === 'jase') await inner("He was trying. I know he was trying.");
+  if (f.call === 'jase') await inner("He was trying. I know he was trying.");
   else await inner('One more night.');
   await inner('Three years. I wonder if the porch is still gray.');
   await game.wait(600);
@@ -182,7 +173,7 @@ export default async function timeServed(game, radio) {
   ui.letterbox(false);
   ui.dim(true, 0.45);
   sfx.play('passed');
-  const fx2 = { none: 'Hidden effect logged.', ma: 'Sent $10 "for food"', jase: 'Jase: "I got it."' }[f.call];
+  const fx2 = { none: 'Hidden effect logged.', ma: 'Ma is sending him $10.', jase: 'Jase: "I got it."' }[f.call];
   await ui.passed('MISSION PASSED', 'Time Served', 'Bag packed', fx2, () => input.tap());
   ui.dim(false);
 

@@ -544,12 +544,32 @@ export function makeArt(g) {
   function chaseStreet(scroll, day = false, variant = 0) {
     const m = (v, n) => ((v % n) + n) % n;
     if (day) daySky(); else nightSky(18);
-    const bs = scroll * 0.35, first = Math.floor(bs / 40), pal = (day ? STREETS_DAY : STREETS_NIGHT)[variant % 4];
-    for (let i = -1; i < 6; i++) {
-      const idx = first + i, bx = i * 40 - m(bs, 40), h = 50 + ((idx * 7919 + variant * 3) % 5 + 5) % 5 * 16;
+    // Each turn puts you on a different kind of street: 0 offices, 1 low pastel shops with awnings and palms,
+    // 2 the waterfront (no buildings, the bay and a railing), 3 a neon strip.
+    const v = variant % 4, bs = scroll * 0.35, first = Math.floor(bs / 40), pal = (day ? STREETS_DAY : STREETS_NIGHT)[v];
+    if (v === 2) {
+      for (let i = 0; i < 9; i++) R(i * 22 - m(bs * 0.3, 22), 132 + (i * 5) % 12, 14, 30, day ? '#b8c4cc' : '#1a1e30');   // far skyline
+      R(0, 156, W, 44, day ? '#4fa8c4' : '#102a44');
+      for (let i = 0; i < 14; i++) R(m(i * 29 - bs * 0.6, W + 20) - 10, 162 + (i * 7) % 34, 8, 1, day ? '#bfe9f5' : '#2f5f86');
+      R(0, 192, W, 2, '#c8ccd0');
+      for (let x = -12; x < W + 12; x += 12) R(x - m(scroll * 0.9, 12), 186, 2, 8, '#c8ccd0');
+    } else for (let i = -1; i < 6; i++) {
+      const idx = first + i, bx = i * 40 - m(bs, 40), k = ((idx * 7919 + variant * 3) % 5 + 5) % 5;
+      const h = v === 1 ? 34 + (k % 3) * 8 : v === 3 ? 96 + k * 12 : 50 + k * 16;
       R(bx, 200 - h, 38, h, pal[idx % 2 ? 0 : 1]);
-      for (let wy = 200 - h + 6; wy < 194; wy += 12) for (let wx = 4; wx < 34; wx += 10)
+      if (v === 1) {   // awning stripes, a shop window, a palm out front
+        for (let x = 0; x < 36; x += 6) R(bx + 1 + x, 200 - h + 8, 3, 5, ['#e8705f', '#4aa3df', '#f2c14e'][idx % 3]);
+        R(bx + 6, 200 - h + 16, 26, Math.min(14, h - 20), day ? '#cfe6f0' : '#ffd97a');
+        if (idx % 2) palmSmall(bx + 36, 200);
+        continue;
+      }
+      for (let wy = 200 - h + (v === 3 ? 22 : 6); wy < 194; wy += 12) for (let wx = 4; wx < 34; wx += 10)
         if (day ? (wx + wy) % 3 === 0 : ((idx * 31 + wx * 7 + wy * 3) % 5) === 0) R(bx + wx, wy, 5, 6, day ? '#7a9ab8' : '#ffd97a');
+      if (v === 3) {   // neon signs
+        const c = ['#ff4fd8', '#3ff0ff', '#ffe14f'][((idx % 3) + 3) % 3];
+        g.fillStyle = c + '33'; g.fillRect(bx + 1, 200 - h + 6, 36, 12);
+        R(bx + 4, 200 - h + 9, 30, 6, c);
+      }
     }
     R(0, 200, W, 36, '#2b2b33'); R(0, 234, W, 2, '#55555e');
     for (let x = -60; x < W + 60; x += 60) {

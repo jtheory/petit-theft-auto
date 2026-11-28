@@ -145,46 +145,14 @@ async function title(pad) {
     ui.choices(null);
     if (c === 'new') game.reset();
   }
-  // A new game: who do you start as?
-  if (st.mission === 1 && !params.has('mission') && !params.has('lead')) {
-    ui.hide('title');
-    ui.choices('Who do you start as?', [
-      ['jase', 'Jase', 'Three years waiting. Fix up the house before she gets out.'],
-      ['lucita', 'Lucita', 'Her last day inside. Get ready to go home.'],
-    ], 'Later on, some missions let you choose who leads.');
-    game.state.lead = await game.input.pick();
-    sfx.play('click');
-    ui.choices(null);
-    game.save();
-  }
   theme.stop(2);
   ui.hide('title');
   await game.wait(1200);
 }
 
-// Missions either of them can lead (the rest are locked to one, like Mission 2 to Jase): who does what
-const LEADS = {
-  2: ['He picks her up.', 'She walks out.'],
-  3: ['He drives.', 'She drives.'],
-  4: ['He asks her out.', 'She asks him out.'],
-  5: ['He cracks the safe.', 'She keeps lookout.'],
-  6: ['He drives the boat.', 'She drives the boat.'],
-  7: ['He drives the getaway.', 'She runs the crew.'],
-};
-
-async function pickLead() {
-  const [k, name] = MISSION_NAMES[game.state.mission - 1];
-  const [j, l] = LEADS[game.state.mission];
-  game.setScene(a => { a.R(0, 0, 180, 320, '#0e0f16'); a.sprite(a.JASE, 60, 38); a.sprite(a.LUCITA_CASUAL, 104, 38); });
-  const last = game.state.lead;   // marked, so it's easy to stay with one of them all the way through
-  const mark = (who, d) => (who === last ? `${d}  ·  Last time` : d);
-  game.ui.choices(`${k}: ${name}`, [['jase', 'Play as Jase', mark('jase', j)], ['lucita', 'Play as Lucita', mark('lucita', l)]], 'Who leads?');
-  game.state.lead = await game.input.pick();
-  if (game.state.lead === 'lucita') game.state.flags.lucitaLed = true;   // the ending is told differently
-  sfx.play('click');
-  game.ui.choices(null);
-  await game.wait(400);
-}
+// Every mission but the finale has a version for each of them. You keep playing whoever you played last
+// (Jase on a new game); the mission's title card has a "Switch to …" button that restarts it as the other.
+const BOTH = 7;   // missions 1..7
 
 async function run() {
   await gate();
@@ -196,10 +164,25 @@ async function run() {
   }
   while (true) {
     const m = MISSIONS[game.state.mission - 1];
+    const n = game.state.mission, lead = () => game.state.lead === 'lucita' ? 'lucita' : 'jase';
     radio.setContext(game.state.flags);
-    if (m && LEADS[game.state.mission]) await pickLead();
-    if (m) await m(game, radio);
-    else game.reset();   // a save from a mission that no longer exists: start over
+    game.ui.switchTo = m && n <= BOTH ? (lead() === 'lucita' ? 'Jase' : 'Lucita') : null;
+    try {
+      if (m) await m(game, radio);
+      else game.reset();   // a save from a mission that no longer exists: start over
+    } catch (e) {
+      if (!e.switchLead) throw e;
+      // restart this mission as the other one
+      game.state.lead = lead() === 'lucita' ? 'jase' : 'lucita';
+      game.input.waiter = null;
+      game.ui.clear();
+      if (radio.on) radio.turnOff();
+      game.setScene(a => a.R(0, 0, 180, 320, '#000'));
+      game.save();
+      await game.wait(500);
+      continue;
+    }
+    if (m && n <= BOTH && lead() === 'lucita') { game.state.flags.lucitaLed = true; game.save(); }   // the ending is told differently
   }
 }
 

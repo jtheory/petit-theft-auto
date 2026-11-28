@@ -89,7 +89,7 @@ export default async function comingHome(game, radio) {
     await game.wait(400);
   } else if (f.ma === 'lucita') {   // Lucita called her from inside (Mission 1 as Lucita)
     sfx.play('textPing');
-    ui.toast('Ma', 'LUCITA CALLED ME!! she sent u $10. buy a vegetable', '#9be37a', 2800);
+    ui.toast('Ma', 'LUCITA CALLED ME!! sent u $10. buy a vegetable', '#9be37a', 2800);
     await game.wait(2800);
   } else if (f.ma === 'honest') {
     sfx.play('textPing');
@@ -333,7 +333,7 @@ export default async function comingHome(game, radio) {
   async function releaseAsLucita() {
     game.setScene(a => a.R(0, 0, 180, 320, '#000'));
     await ui.coldOpen('Release day.', 2600);
-    const r = { ly: 150, lvis: false, gate: false, bob: false };
+    const r = { ly: 180, lvis: false, gate: false, bob: false };
     game.setScene(a => {
       a.daySky(); a.prison();
       if (r.gate) { a.R(72, 160, 48, 46, '#26272c'); a.R(72, 160, 48, 2, '#1a1b1f'); }
@@ -357,7 +357,7 @@ export default async function comingHome(game, radio) {
     ui.letterbox(false);
     // every step of the way out is yours
     const out = ui.prompt('HOLD', 'Walk out');
-    await input.hold(2400, p => { out(p); r.bob = p < 1; r.ly = 150 + p * 64; });
+    await input.hold(2400, p => { out(p); r.bob = p < 1; r.ly = 180 + p * 34; });
     r.bob = false;
     ui.prompt(null);
     await game.wait(500);
