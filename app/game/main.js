@@ -117,6 +117,10 @@ async function shaders() {
   await game.wait(400);
 }
 
+// Every mission but the finale has a version for each of them. You keep playing whoever you played last
+// (picked on a new game); the mission's title card has a "Switch to …" button that restarts it as the other.
+const BOTH = 7;   // missions 1..7
+
 async function title(pad) {
   const ui = game.ui;
   pad?.stop(0.3);
@@ -131,9 +135,10 @@ async function title(pad) {
   ui.el('title', 'title', `<div class="logo">Petit<br>Theft<br>Auto</div><div class="press">Tap to start</div><a class="host" href="https://www.netlify.com" target="_blank" rel="noopener">Powered by Netlify</a>`);
   await game.input.tap();
   sfx.play('click');
-  // A save past Mission 1: pick it up, or start over
+  // A save past Mission 1: pick it up, or start over. A save from the ending has nothing left to continue.
   const st = game.state;
-  if (st.mission > 1 && MISSION_NAMES[st.mission - 1] && !params.has('mission')) {
+  if (st.mission > BOTH && !params.has('mission')) game.reset();
+  else if (st.mission > 1 && MISSION_NAMES[st.mission - 1] && !params.has('mission')) {
     const [k, name] = MISSION_NAMES[st.mission - 1];
     ui.hide('title');
     ui.choices('Welcome back', [
@@ -145,14 +150,20 @@ async function title(pad) {
     ui.choices(null);
     if (c === 'new') game.reset();
   }
+  // A new game: who first? (Each mission's title card can switch later.)
+  if (game.state.mission === 1 && !params.has('mission') && !params.has('lead')) {
+    ui.hide('title');
+    game.setScene(a => { a.causeway(); a.sprite(a.JASE, 60, 38); a.sprite(a.LUCITA_CASUAL, 104, 38); });
+    ui.choices('Play as', [['jase', 'Jase'], ['lucita', 'Lucita']], 'You can switch at the start of any mission.');
+    game.state.lead = await game.input.pick();
+    sfx.play('click');
+    ui.choices(null);
+    game.save();
+  }
   theme.stop(2);
   ui.hide('title');
   await game.wait(1200);
 }
-
-// Every mission but the finale has a version for each of them. You keep playing whoever you played last
-// (Jase on a new game); the mission's title card has a "Switch to …" button that restarts it as the other.
-const BOTH = 7;   // missions 1..7
 
 async function run() {
   await gate();

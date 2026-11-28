@@ -74,11 +74,26 @@ async function continueTest(browser, base) {
     await p.waitForSelector('[data-choice="continue"]', { timeout: 8000 });
     await p.click(`[data-choice="${pick}"]`);
     await p.waitForTimeout(2500);
+    if (pick === 'new') { await p.click('[data-choice="jase"]'); await p.waitForTimeout(600); }
     out.push([pick, await p.evaluate(() => game.state.mission)]);
     await p.close();
   }
   const [[, cont], [, fresh]] = out;
-  return { ok: cont === 3 && fresh === 1, summary: `continue → mission ${cont}, new game → mission ${fresh}` };
+  // A save from the ending: no Continue, straight to "Play as", and a fresh game as whoever you pick
+  const p = await browser.newPage({ viewport: { width: 360, height: 640 } });
+  await p.goto(base + '/sfx.html');
+  await p.evaluate(() => localStorage.setItem('pta-save-v1', JSON.stringify({ mission: 8, hearts: 3, money: 1050000, flags: { take: 1050000 } })));
+  await p.goto(base + '/index.html?desktop');
+  const tap = async ms => { await p.waitForTimeout(ms); await p.mouse.click(180, 320); };
+  await tap(800); await tap(1400); await tap(5000);
+  await p.waitForSelector('[data-choice="lucita"]', { timeout: 8000 });
+  const offeredContinue = !!(await p.$('[data-choice="continue"]'));
+  await p.click('[data-choice="lucita"]');
+  await p.waitForTimeout(2500);
+  const after = await p.evaluate(() => ({ mission: game.state.mission, lead: game.state.lead, money: game.state.money }));
+  await p.close();
+  const ok = cont === 3 && fresh === 1 && !offeredContinue && after.mission === 1 && after.lead === 'lucita';
+  return { ok, summary: `continue → mission ${cont}, new game → mission ${fresh}; after the ending: continue offered=${offeredContinue}, then mission ${after.mission} as ${after.lead}` };
 }
 
 // A new game starts as Jase; the Mission 1 title card's "Switch to Lucita" restarts it as hers.
