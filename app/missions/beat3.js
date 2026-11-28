@@ -177,7 +177,7 @@ export default async function lateNightSpecial(game, radio) {
       ? (result === 'wrecked' ? ['That was my dad’s car, Lucita.', 'Cars are not cones.', 'We are not insured.']
         : ["I'm not mad. I'm a little mad.", 'We are doing this again.', 'Left. Is the one. On the left.'])
       : (result === 'wrecked' ? ['You hit two cars, Jase.', 'Cars are not cones.', 'We are not insured.']
-        : ['We are not doing this again.', 'We are doing this again.', "Jase. Left is the one on the left."]);
+        : ['Ay, no. We are not doing this again.', 'We are doing this again.', "Jase. Left is the one on the left."]);
     ui.el('busted', 'passed busted', `<div class="big">${result === 'wrecked' ? 'WRECKED' : 'BUSTED'}</div><div class="mn">Late Night Special</div>
       <div class="fx">${L ? 'Jase' : 'Lucita'}: "${lines[Math.min(f.busts - 1, 2)]}"</div><div class="cont">Tap to retry the chase</div>`);
     await game.wait(1200);
@@ -247,7 +247,7 @@ const KINDS = {
 const CAR_HITS = 2;
 // What the passenger says. Lucita rides with Jase driving; when she drives (state.lead), Jase rides.
 const NAV = {
-  jase: { intro: 'Drive. DRIVE.', beside: "There's a car there!", hit: 'Jase! She can NOT take another one of those.', gator: 'Was that a gator?',
+  jase: { intro: 'Dale. DALE.', beside: "There's a car there!", hit: 'Jase! She can NOT take another one of those.', gator: 'Was that a gator?',
     other: 'Other way!', missed: 'That was the turn!', approve: ['Yes! Like that.', 'Okay. Okay, that was good.', 'Who taught you to drive like that?'] },
   lucita: { intro: 'Go. Go go go go.', beside: "There's a car there!", hit: "Lucita! That's my dad's car!", gator: 'Was that a gator?',
     other: 'Other way!', missed: 'That was the turn!', approve: ['YES. Like that!', 'Okay. Okay, that was good.', 'Where did you learn to drive like that?'] },

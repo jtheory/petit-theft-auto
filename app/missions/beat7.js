@@ -307,7 +307,7 @@ export default async function theJob(game, radio) {
     await game.wait(2000);
   } else if (f.trusted === 'lucita') {
     await say('JASE', '...Okay.', 'jase');
-    await say('LUCITA', 'Rudy. Who drove your brother to the hospital at four in the morning? Three times?', 'lucita');
+    await say('LUCITA', 'Mira, Rudy. Who drove your brother to the hospital at four in the morning? Three times?', 'lucita');
     game.tween(vt, 'lower', 0.45, 900, 'out');
     await say('RUDY', '...You did.', 'rudy');
     await say('LUCITA', "And you're buying a week a year of forever. You want to spend it owing me?", 'lucita');
@@ -418,7 +418,7 @@ export default async function theJob(game, radio) {
 // As Lucita: talk Rudy down. Three exchanges; pick her line. Returns how many landed.
 const TALK = [
   { opts: [
-    ['brother', 'Rudy. Who drove your brother to the hospital at four in the morning? Three times?', '...You did.', true],
+    ['brother', 'Mira, Rudy. Who drove your brother to the hospital at four in the morning? Three times?', '...You did.', true],
     ['threat', 'Put it down, or I put you down.', "See, that's not helping.", false],
     ['math', 'Two million? For a timeshare?', "It's a lifestyle, Lucita.", false],
   ] },

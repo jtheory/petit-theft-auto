@@ -345,7 +345,7 @@ async function lookout(game, radio) {
       L.glint = true;
       sfx.play('drip');
       await game.wait(500);
-      await say('', "Wait. What's that in the window?", 'lucitaInner', { italic: true, hold: 600 });
+      await say('', "Espérate. What's that in the window?", 'lucitaInner', { italic: true, hold: 600 });
       L.ringSeen = true;
       await textJase();
     } else chat.line('', ['Nothing new.', 'Still nothing.', 'Quiet.'][n % 3], 'lucitaInner');

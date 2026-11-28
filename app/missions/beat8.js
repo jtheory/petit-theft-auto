@@ -44,7 +44,7 @@ export default async function ending(game, radio) {
     if (f.robbedStore) comments.push(['benny_littleleague', "I've known him since he was 9 and he still owes me a dollar"]);
     if (f.porchPainted) comments.push(['porthoa_president', 'that porch color was NOT approved']);
     if (f.date?.manatee) comments.push(['save_the_manatees', 'they were very respectful of the manatee']);
-    if (f.ring === 'got') comments.push(['marisol.g', "MY RING!!! 😭 i don't want to know how"]);
+    if (f.ring === 'got') comments.push(['marisol.g', "MI ANILLO!!! 😭 i don't want to know how"]);
     ui.el('feed', 'feed', `<div class="fh">SwampFeed</div><div class="post">
       <div class="who"><span class="dot">7</span>Action 7 Eyewitness Swamp News <span class="ver">✓</span></div><div class="pic"></div>
       <div class="hd">LOCAL COUPLE STILL AT LARGE; NEIGHBORS DESCRIBE THEM AS "GENUINELY KIND"</div>

@@ -195,7 +195,7 @@ export default async function comingHome(game, radio) {
         }
         return;
       }
-      if (swipes === 6) lines([['LUCITA', 'Pick one, Jase.', 'lucita']]);
+      if (swipes === 6) lines([['LUCITA', 'Pick one, Jase. Por favor.', 'lucita']]);
       if (!reacted.has(id)) {
         reacted.add(id);
         lines(REACTIONS[id]).then(() => {
