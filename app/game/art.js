@@ -447,7 +447,7 @@ export function makeArt(g) {
     R(8, 132, textW('CASH 4 GOLD') + 8, 11, '#1b1b1f'); text('CASH 4 GOLD', 12, 135, '#f2c14e');
   }
   // Cash 4 Gold from the street, 2 AM: the front window (Marisol's ring in it), the door, and the alley beside it
-  const PAWN = { alley: [158, 214], window: [44, 200] };   // where Lucita scouts
+  const PAWN = { alley: [158, 214], corner: [14, 214], window: [44, 200] };   // where Lucita scouts
   function pawnFront(o = {}) {
     nightSky(16);
     R(0, 100, 142, 132, '#5a4a52'); for (let y = 106; y < 232; y += 8) R(0, y, 142, 1, '#4e4048');

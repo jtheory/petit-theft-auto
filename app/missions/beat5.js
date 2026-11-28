@@ -9,10 +9,11 @@
 //           Got it: +1 heart. Promised and didn't: -1. Said "no time" and didn't: no change. Ignored her: -1.
 // As Lucita (state.lead): you're the lookout, out front in the car. Jase drills on his own clock.
 //   radio   SWIPE to change station; it's 2 AM and you have time to kill
-//   scout   the Look around button. First time she walks to the alley and finds the back way out (a clean
-//           getaway; otherwise you pass the patrol on the main road, 1 siren). Second time she checks the front
-//           window: Marisol's ring. She texts him; if he's still inside, he grabs it on the way out (+1 heart).
-//           If he's already out: too late.
+//   scout   the Look around button. 1st: the alley, a back way out (a clean getaway; otherwise you pass the
+//           patrol on the main road, 1 siren). 2nd: the corner, nothing new... distant sirens. 3rd: wait, what's
+//           in the window? Marisol's ring. She texts him. If he's still inside he takes it on his way out (it
+//           quietly vanishes from the window just before he comes out; +1 heart); he needs RING_SECS for it, so
+//           he stays in a little longer. Already out: too late. After that, nothing new.
 
 import { sfx } from '../audio/sfx.js';
 import { playLoop } from '../audio/music.js';
@@ -287,12 +288,13 @@ async function drill(game, reply, busts) {
 
 // ---------------- As Lucita: lookout ----------------
 const JASE_SECS = 26;   // how long the safe takes him
+const RING_GRAB = 6;    // how long he needs, after her text, to get the ring out of the case
 
 async function lookout(game, radio) {
   const { ui, say, input, state, art } = game;
   const f = state.flags;
   const L = { t: 0, progress: 0, out: false, lx: 0, ly: 242, bob: false, scouted: 0, route: false, ringSeen: false,
-    glint: false, ringGone: false, jx: null, jaseOut: false, carX: 30, ring: 'unseen', scouting: false };
+    glint: false, ringGone: false, jx: null, jaseOut: false, carX: 30, ring: 'unseen', scouting: false, askedAt: null, sirens: false };
   window.__lookout = L;   // for tests and the console
   game.setScene((a, t) => {
     a.pawnFront({ glint: L.glint && Math.floor(t * 4) % 2 === 0, ringGone: L.ringGone, lit: !L.jaseOut });
@@ -306,7 +308,7 @@ async function lookout(game, radio) {
   await radio.turnOn('gator', { quiet: true });
   radio.volume(0.35, 1);
   const lookBtn = () => {
-    if (L.scouting || L.scouted >= 2 || L.jaseOut) ui.hide('scout');
+    if (L.scouting || L.jaseOut) ui.hide('scout');
     else ui.el('scout', 'scout', '<div class="tip">SWIPE ← → for the radio</div><div class="btn" data-choice="scout">Look around</div>');
   };
   lookBtn();
@@ -318,25 +320,35 @@ async function lookout(game, radio) {
   async function scout() {
     L.scouting = true;
     lookBtn();
-    const which = L.scouted === 0 ? 'alley' : 'window';
-    const [sx, sy] = art.PAWN[which];
+    const n = L.scouted++;
+    const which = ['alley', 'corner', 'alley'][n] ?? (n % 2 ? 'corner' : 'alley');   // the 3rd: back past the window
+    const [sx] = art.PAWN[which];
     sfx.play('carDoor');
     Object.assign(L, { out: true, lx: toCar.x, ly: toCar.y - 32 });
     await walkTo(sx - 9, 210, 1600);
     await game.wait(700);
-    if (which === 'alley') {
+    if (n === 0) {
       L.route = true;
       sfx.play('toast');
       ui.toast('Escape route', 'The alley cuts through to Bayshore.', '#5ad1ff', 2400);
-      chat.line('', "Back way out. Good.", 'lucitaInner');
-    } else {
-      L.ringSeen = true;
+      chat.line('', 'Back way out. Good.', 'lucitaInner');
+    } else if (n === 1) {   // nothing... and then, a long way off, sirens
+      chat.line('', 'Nothing.', 'lucitaInner');
+      await game.wait(900);
+      sfx.play('sirenFar');
+      L.sirens = true;
+      chat.line('', '...Not for us. Not yet.', 'lucitaInner');
+      await game.wait(1400);
+    } else if (n === 2) {   // walking back past the shop: wait, what's that in the window?
+      chat.line('', 'Nothing new.', 'lucitaInner');
+      await walkTo(art.PAWN.window[0] - 9, 210, 900);
       L.glint = true;
       sfx.play('drip');
-      await game.wait(600);
+      await game.wait(500);
+      await say('', "Wait. What's that in the window?", 'lucitaInner', { italic: true, hold: 600 });
+      L.ringSeen = true;
       await textJase();
-    }
-    L.scouted++;
+    } else chat.line('', ['Nothing new.', 'Still nothing.', 'Quiet.'][n % 3], 'lucitaInner');
     await walkTo(toCar.x, toCar.y - 32, 1400);
     sfx.play('carDoor');
     L.out = false;
@@ -350,7 +362,7 @@ async function lookout(game, radio) {
     await send('me', 'jase. front window. gold ring w the little green stone');
     await send('me', "that's marisol's. her quince ring");
     await send('me', 'grab it on ur way out??', 1400);
-    if (!L.jaseOut) { await send('them', '❤️ on it', 1200); L.ring = 'got'; }
+    if (!L.jaseOut) { await send('them', '❤️ on it', 1200); L.ring = 'got'; L.askedAt = L.t; }
     else { await send('them', "i'm already out", 600); await send('them', 'sorry babe', 1200); L.ring = 'late'; }
     ui.thread(null);
   }
@@ -360,11 +372,12 @@ async function lookout(game, radio) {
     up(g) {
       if (L.scouting || L.jaseOut) return;
       if (Math.abs(g.dx) > 50 && Math.abs(g.dx) > Math.abs(g.dy)) { g.dx < 0 ? radio.next() : radio.prev(); return; }
-      if (g.tap && L.scouted < 2 && document.elementFromPoint(g.x, g.y)?.closest('[data-choice="scout"]')) scout();
+      if (g.tap && document.elementFromPoint(g.x, g.y)?.closest('[data-choice="scout"]')) scout();
     },
   };
 
-  // Jase drills on his own; the safe opens at JASE_SECS. He comes out once she's back in the car.
+  // Jase drills on his own; the safe opens at JASE_SECS. If she asked for the ring, he takes RING_GRAB more
+  // after her text. He comes out once she's back in the car.
   await new Promise(resolve => {
     let last = performance.now();
     const step = now => {
@@ -373,12 +386,10 @@ async function lookout(game, radio) {
       L.progress = Math.min(1, L.t / JASE_SECS);
       ui.progress('Safe', L.progress * 100, 'left');
       ui.radioLive(radio.status());
-      if (L.progress >= 1 && !L.jaseOut) {
-        L.jaseOut = true;
-        lookBtn();
-        sfx.play('register');
-        ui.toast('Safe open', 'Jase is coming out.', '#9be37a', 1800);
-      }
+      if (L.progress >= 1 && !L.safeOpen) { L.safeOpen = true; sfx.play('register'); ui.toast('Safe open', 'Jase is on his way out.', '#9be37a', 1800); }
+      const outAt = Math.max(JASE_SECS, L.askedAt !== null ? L.askedAt + RING_GRAB : 0) + 1.5;
+      if (L.t >= outAt - 0.8 && L.ring === 'got' && !L.ringGone) { L.ringGone = true; L.glint = false; }   // quietly, from inside
+      if (L.t >= outAt && !L.jaseOut) { L.jaseOut = true; lookBtn(); }
       if (L.jaseOut && !L.scouting) return resolve();
       requestAnimationFrame(step);
     };
@@ -388,17 +399,10 @@ async function lookout(game, radio) {
   ui.progress(false);
   ui.prompt(null);
 
-  // He comes out (by the window, if she asked in time)
+  // He comes out the door and gets in
   L.jx = 92;
-  if (L.ring === 'got') {
-    L.bob = true;
-    await game.tween(L, 'jx', 50, 700, 'linear');
-    sfx.play('grout');
-    L.ringGone = true; L.glint = false;
-    ui.toast('Got it', "Marisol's ring", '#f2c14e', 1600);
-    await game.wait(700);
-  }
-  await game.tween(L, 'jx', 90, 600, 'linear');
+  sfx.play('carDoor');
+  await game.wait(500);
   L.jx = null;
   sfx.play('carDoor');
   await chat.idle();
@@ -406,7 +410,7 @@ async function lookout(game, radio) {
   radio.volume(0, 1); setTimeout(() => radio.turnOff(), 1100);
 
   // ---------------- Escape ----------------
-  f.lookout = { route: L.route, ringSeen: L.ringSeen };
+  f.lookout = { route: L.route, ringSeen: L.ringSeen, checks: L.scouted };
   f.ring = L.ring;
   f.safeBusts = 0;
   state.money += 2340;

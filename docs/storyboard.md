@@ -318,10 +318,14 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 
 **As Lucita: lookout**
 - Out front in the convertible at 2 AM, across from the shop. The car radio plays; SWIPE to change station. Jase drills on his own clock (about 26 seconds; a "Safe" bar).
-- **Look around** (a button, under a "SWIPE ← → for the radio" tip; what she finds is a surprise): the first time she walks to the alley: `Escape route: The alley cuts through to Bayshore.` The second time she checks the front window: Marisol's ring (it glints), and she texts him ("grab it on ur way out??").
-  - Still inside: "❤️ on it". He comes out by the window and pops the case. In the car: "...And this." / "That's hers. That's really hers." +1 heart.
+- **Look around** (a button, under a "SWIPE ← → for the radio" tip; what she finds is a surprise):
+  1. The alley: `Escape route: The alley cuts through to Bayshore.` ("Back way out. Good.")
+  2. The corner: "Nothing." ...distant sirens. "...Not for us. Not yet."
+  3. Back past the shop: "Nothing new." ...then "Wait. What's that in the window?" Marisol's ring glints; she texts him ("grab it on ur way out??").
+  4+. "Nothing new." / "Still nothing." / "Quiet."
+  - Still inside: "❤️ on it". He needs a few more seconds for it, so the radio keeps playing a while; the ring quietly disappears from the window just before he comes out the door. In the car: "...And this." / "That's hers. That's really hers." +1 heart.
   - Already out: "i'm already out" / "sorry babe". "I was already out. I'm sorry." / "...It's still there. Next time." No change.
-  - Never scouted the window: the ring stays (credits: "Never spotted").
+  - Never got as far as the window: the ring stays (credits: "Never spotted").
 - **Getaway:** with the route, "Alley. Cuts through to Bayshore." (`Clean getaway`, no sirens). Without it you pass the patrol on the main road (1 siren): "Was that the patrol?" / "Don't look at it."
 
 ---

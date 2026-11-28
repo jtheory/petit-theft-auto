@@ -94,6 +94,14 @@ export const SOUNDS = {
     for (let i = 0; i < 18; i++) { s.drum(out, 's', c, 0.4 + i * 0.03); c += Math.max(0.035, 0.09 - i * 0.004); }
     s.drum(out, 'k', c + 0.05, 1); s.drum(out, 'c', c + 0.05, 1.3);
   },
+  sirenFar: (ctx, out, t, s) => {   // somebody else's problem, a few blocks over
+    const g = env(ctx, out, t, 0.018, 0.9, 1.2, 2.2);
+    const o = osc(ctx, s, g, 'triangle', 600, t, 4.4);
+    for (let i = 0; i < 6; i++) {
+      o.frequency.linearRampToValueAtTime(980, t + i * 0.7 + 0.35);
+      o.frequency.linearRampToValueAtTime(600, t + i * 0.7 + 0.7);
+    }
+  },
   siren: (ctx, out, t, s) => {
     const g = env(ctx, out, t, 0.07, 0.05, 0.3, 1.8);
     const o = osc(ctx, s, g, 'pulse25', 650, t, 2.2);
