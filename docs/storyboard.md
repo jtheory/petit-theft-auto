@@ -437,6 +437,11 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 - Let Rudy change the deal: she says the condo line, Jase: "I could've had him." Give Jase the word: his rapid tap; success adds "You said the word!", failure costs the heart ("You gave him the word.").
 - She drives the getaway ("Drive like you mean it." / "I always mean it." swap).
 
+**Staging** (two rooms):
+- **The lobby** (the approach): marble floor, the teller counter, Doug at his desk on his phone, the vault corridor at the back, and the security camera hanging just *under* the ceiling tiles. Smart: the crew moves along the floor past the camera on green. Loud: "EVERYBODY DOWN!" and Doug's hands go up. Ceiling: the ceiling is cut away so you see the crew crawling in the crawlspace above the camera, out of its sight; fall through and they drop to the floor right by Doug's desk ("Oh, not again!" / "Hey, Doug."); make it across and they drop quietly at the vault corridor.
+- **The vault room:** a round vault door (bolts, wheel), closed, with Tina at the keypad beside it. When her timer finishes the wheel spins and the door swings open on its hinge to shelves of cash; bagging empties the shelves bundle by bundle. Lucita and Jase stand left with our bags behind them, Rudy by Tina.
+- **The standoff:** Rudy steps into the vault doorway with half the bags and his gun level on them; Lucita holds hers low; Tina ducks. Talking him down (her lines, or as Lucita the ones you pick) brings his gun down a third at a time; a line that misses brings it back up a little. Let him change the deal / a failed talk-down: he walks out with half. Jump him: Jase crosses the room; get it and Jase has the gun; too slow and the shot goes into the ceiling and Rudy runs.
+
 ---
 
 ## Beat 8: The Ending (draft 1)

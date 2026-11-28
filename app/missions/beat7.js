@@ -85,19 +85,16 @@ export default async function theJob(game, radio) {
   await game.wait(500);
 
   // ---------------- The approach ----------------
-  const v = { xs: [10, 34, 58, 82], green: true, creak: 0, fell: false, ceiling: f.jobApproach === 'ceiling' };
+  // The lobby. The camera hangs under the ceiling tiles; the ceiling route crawls above them, out of its sight.
+  const ceiling = f.jobApproach === 'ceiling';
+  const v = { xs: ceiling ? [24, 48, 72, 96] : [10, 34, 58, 82], y: ceiling ? 30 : 198, green: true, creak: 0, fell: false,
+    ceiling, dougUp: false };
   window.__job = v;   // for tests and the console
-  game.setScene((a, t) => {
-    a.vault(false);
-    // the camera
-    a.R(150, 30, 14, 8, '#3a3a40'); a.R(160, 38, 4, 4, '#3a3a40');
-    a.R(152, 32, 3, 3, v.green ? '#4cff6a' : '#ff3b3b');
-    if (v.ceiling && !v.fell) {
-      a.R(0, 140, 180, 4, '#8a8f96');                       // ceiling line; the crew is above it
-      [a.RUDY_MASK, a.TINA_MASK, a.LUCITA_MASK, a.JASE_MASK].forEach((s, i) => a.sprite(s.slice(0, 8), Math.round(v.xs[i]), 120));
-    } else {
-      [a.RUDY_MASK, a.TINA_MASK, a.LUCITA_MASK, a.JASE_MASK].forEach((s, i) => a.sprite(s, Math.round(v.xs[i]), i % 2 ? 218 : 214));
-    }
+  game.setScene(a => {
+    a.lobby({ cam: v.green ? 'green' : 'red', crawl: v.ceiling, dougUp: v.dougUp });
+    const crew = [a.RUDY_MASK, a.TINA_MASK, a.LUCITA_MASK, a.JASE_MASK];
+    if (v.ceiling) crew.forEach((s, i) => a.sprite(s.slice(0, 8), Math.round(v.xs[i]), 30));   // heads, crawling
+    else crew.forEach((s, i) => a.sprite(s, Math.round(v.xs[i]), Math.round(v.y)));
   });
   ui.dim(false);
   const hud = (time = '12:00 PM') => ui.hud({ hearts: state.hearts, money: state.money, time, wanted: stars, minimap: false });
@@ -136,6 +133,7 @@ export default async function theJob(game, radio) {
     const fillY = ui.prompt('RAPID TAP', 'Yell', 'high');
     await input.taps(14, p => { fillY(p); sfx.play('hammer'); });
     await say('JASE', 'EVERYBODY DOWN!', 'jase');
+    v.dougUp = true;
     await say('DOUG', '...Okay.', 'doug');
   } else {
     stars = 0;
@@ -170,8 +168,19 @@ export default async function theJob(game, radio) {
     input.waiter = null;
     ui.hide('heat');
     ui.progress(false);
-    if (v.fell) { await game.wait(1200); await say('DOUG', 'Hi.', 'doug'); await say('RUDY', 'Hey, Doug.', 'rudy'); }
-    else { v.ceiling = false; sfx.play('whoosh'); }
+    ui.prompt(null);
+    // down out of the ceiling: through it, right by Doug's desk; or quietly, at the vault corridor
+    v.xs = v.fell ? [52, 74, 148, 164] : [96, 114, 132, 150];
+    v.ceiling = false;
+    v.y = 40;
+    sfx.play(v.fell ? 'crash' : 'whoosh');
+    await game.tween(v, 'y', 198, 380, 'linear');
+    if (v.fell) {
+      await game.wait(700);
+      v.dougUp = true;
+      await say('DOUG', 'Oh, not again!', 'doug');
+      await say('RUDY', 'Hey, Doug.', 'rudy');
+    }
     f.fellThrough = v.fell;
   }
   ui.prompt(null);
@@ -182,27 +191,42 @@ export default async function theJob(game, radio) {
   await game.wait(1200);
 
   // ---------------- The vault ----------------
-  const vt = { rudyX: 120, rudyGun: false, gone: false, open: false, bags: 0 };
-  game.setScene(a => {
-    a.vault(vt.open);
-    a.sprite(a.TINA_MASK, 20, 214); a.R(34, 230, 12, 8, '#9aa0aa');
-    a.sprite(a.LUCITA_MASK, 46, 218);
-    a.sprite(a.JASE_MASK, 74, 214); a.duffel(92, 236);
-    if (vt.bags > 0.5) a.duffel(92, 228);
-    if (!vt.gone) { a.sprite(a.RUDY_MASK, Math.round(vt.rudyX), 214); if (vt.rudyGun) { a.duffel(136, 236); a.pistol(116, 230); a.pistol(64, 234); } }
+  // The vault room: a round door, Tina at the keypad. Lucita and Jase on the left with our bags; Rudy by Tina.
+  // In the standoff Rudy steps into the vault doorway, gun on us; Lucita keeps hers low; Tina ducks.
+  // vt.lower: Rudy's gun, 0 aimed .. 1 at the floor (Lucita's words bring it down).
+  ui.dim(true, 1);
+  await game.wait(400);
+  const vt = { door: 0, wheel: 0, cash: 1, bags: 0, rudyX: 114, rudyGun: false, rudyBags: false, lower: 0, gone: false,
+    jaseX: 14, jaseGun: false, standoff: false, tinaDown: false, flash: 0 };
+  game.setScene((a, t, dt) => {
+    a.vaultRoom({ door: vt.door, wheel: vt.wheel, cash: vt.cash, lit: vt.door > 0 });
+    a.sprite(vt.tinaDown ? a.TINA_MASK.slice(0, 12) : a.TINA_MASK, 142, vt.tinaDown ? 206 : 198);
+    a.duffel(2, 222); if (vt.bags > 0.5) a.duffel(2, 214);   // our bags, behind us
+    a.sprite(a.LUCITA_MASK, 38, 198);
+    if (vt.standoff) a.gunArm(52, 214, 0.75, 1);
+    a.sprite(a.JASE_MASK, Math.round(vt.jaseX), 198);
+    if (vt.jaseGun) a.gunArm(Math.round(vt.jaseX) + 15, 213, 0.6, 1, a.PAL.s);
+    if (!vt.gone) {
+      a.sprite(a.RUDY_MASK, Math.round(vt.rudyX), 198);
+      if (vt.rudyGun) a.gunArm(Math.round(vt.rudyX) + 1, 213, vt.lower, -1);
+      if (vt.rudyBags) a.duffel(Math.round(vt.rudyX) + 16, 222);
+    }
+    if (vt.flash > 0) { a.g.fillStyle = `rgba(255,250,220,${vt.flash})`; a.g.fillRect(0, 0, 180, 320); vt.flash = Math.max(0, vt.flash - dt * 3); }
   });
+  ui.dim(false);
   hud('12:01 PM');
   await say('TINA', "I'm on the panel. Timer's running.", 'tina', { passive: true, hold: 300 });
   for (let p = 0; p <= 100; p += 4) { ui.progress('Vault timer', p); if (p % 20 === 0) sfx.play('click'); await game.wait(90); }
   ui.progress(false);
   sfx.play('gateBuzz');
-  vt.open = true;
+  await game.tween(vt, 'wheel', Math.PI * 2, 700, 'inOut');   // the wheel spins, the bolts draw back
+  await game.tween(vt, 'door', 1, 1300, 'inOut');
   steps.vault = true;
   list();
   await say('JASE', "...It's bigger than I thought.", 'jase');
   await say('LUCITA', "Everything's bigger than you thought.", 'lucita');
   const fillB = ui.prompt('RAPID TAP', 'Bag the money', 'high');
-  await input.taps(12, p => { fillB(p); vt.bags = p; sfx.play('register'); });
+  await input.taps(12, p => { fillB(p); vt.bags = p; vt.cash = 1 - p; sfx.play('register'); });
   ui.prompt(null);
   steps.bag = true;
   list();
@@ -210,7 +234,12 @@ export default async function theJob(game, radio) {
   await game.wait(1400);
 
   // ---------------- Betrayal ----------------
+  // Rudy steps into the doorway with half the bags, and the gun comes out
+  vt.rudyBags = true;
+  await game.tween(vt, 'rudyX', 90, 600, 'out');   // in the vault doorway
   vt.rudyGun = true;
+  vt.standoff = true;
+  vt.tinaDown = true;
   sfx.play('hammer');
   ui.dim(true, 0.3);
   await say('RUDY', "Change of plans. Eternal Shores wants two million by Friday. I'm taking half.", 'rudy');
@@ -235,6 +264,12 @@ export default async function theJob(game, radio) {
   ui.choices(null);
   ui.hide('sub');
   let take;
+  const putAway = async () => { await game.tween(vt, 'lower', 1, 400, 'out'); vt.rudyGun = false; vt.rudyBags = false; vt.tinaDown = false; };
+  const rudyLeaves = async (running = false) => {   // out of the vault and off to the right, with half
+    vt.lower = Math.max(vt.lower, 0.8);
+    await game.tween(vt, 'rudyX', 200, running ? 700 : 1600, running ? 'linear' : 'inOut');
+    vt.gone = true; vt.tinaDown = false;
+  };
   const heart = (d, title, body) => {
     state.hearts = Math.max(0, Math.min(4, state.hearts + d));
     sfx.play(d > 0 ? 'heartUp' : d < 0 ? 'heartDown' : 'toast');
@@ -243,11 +278,11 @@ export default async function theJob(game, radio) {
   };
   if (L && f.trusted === 'lucita') {
     ui.dim(false);
-    const good = await talkDown(game);
+    const good = await talkDown(game, vt);
     if (good >= 2) {
       await say('RUDY', "...Yeah, okay. That's fair. That's fair.", 'rudy');
       take = 1050000;
-      vt.rudyGun = false;
+      await putAway();
       await say('JASE', '...Remind me never to owe you anything.', 'jase');
       heart(1, 'Relationship ↑', 'Jase let you handle it. You handled it.');
     } else {
@@ -255,7 +290,7 @@ export default async function theJob(game, radio) {
       await say('RUDY', "Nice try. I'm still taking half.", 'rudy');
       await say('JASE', 'You tried.', 'jase');
       take = 700000;
-      vt.rudyGun = false;
+      await rudyLeaves();
       sfx.play('register');
       heart(0, 'Relationship unchanged', "He didn't buy it. Jase didn't blame you.");
     }
@@ -266,19 +301,21 @@ export default async function theJob(game, radio) {
     await say('JASE', "I could've had him.", 'jase');
     ui.dim(false);
     take = 700000;
-    vt.rudyGun = false;
+    await rudyLeaves();
     sfx.play('register');
     heart(0, 'Relationship unchanged', 'Nobody got hurt.');
     await game.wait(2000);
   } else if (f.trusted === 'lucita') {
     await say('JASE', '...Okay.', 'jase');
     await say('LUCITA', 'Rudy. Who drove your brother to the hospital at four in the morning? Three times?', 'lucita');
+    game.tween(vt, 'lower', 0.45, 900, 'out');
     await say('RUDY', '...You did.', 'rudy');
     await say('LUCITA', "And you're buying a week a year of forever. You want to show up to forever owing me?", 'lucita');
+    game.tween(vt, 'lower', 0.9, 900, 'out');
     await say('RUDY', "...Yeah, okay. That's fair. That's fair.", 'rudy');
     ui.dim(false);
     take = 1050000;
-    vt.rudyGun = false;
+    await putAway();
     heart(1, 'Relationship ↑', 'You let her handle it. She handled it.');
     await game.wait(1800);
   } else if (f.trusted === 'pay') {
@@ -287,7 +324,7 @@ export default async function theJob(game, radio) {
     await say('LUCITA', 'I had it, Jase.', 'lucita');
     ui.dim(false);
     take = 700000;
-    vt.rudyGun = false;
+    await rudyLeaves();
     sfx.play('register');
     heart(0, 'Relationship unchanged', "She had it handled. You didn't let her.");
     await game.wait(2000);
@@ -298,9 +335,11 @@ export default async function theJob(game, radio) {
     const got = await Promise.race([input.taps(9, p => { fillJ(p); sfx.play('hammer'); }).then(() => true), game.wait(2200).then(() => false)]);
     input.waiter = null;
     ui.prompt(null);
+    await game.tween(vt, 'jaseX', got ? 60 : 50, 220, 'out');   // across the room
     if (got) {
       f.trusted = 'jumped';
       vt.rudyGun = false;
+      vt.jaseGun = true;
       sfx.play('crash');
       await say('JASE', 'Mine now.', 'jase');
       await say('RUDY', "...Okay. Okay! It wasn't even loaded. Probably.", 'rudy');
@@ -311,6 +350,8 @@ export default async function theJob(game, radio) {
       await game.wait(2000);
     } else {
       f.trusted = 'jumpFailed';
+      vt.lower = -0.9;   // into the ceiling
+      vt.flash = 0.9;
       sfx.play('crash');
       sfx.play('hammer');
       stars = Math.min(5, stars + 1);
@@ -319,7 +360,8 @@ export default async function theJob(game, radio) {
       await say('DOUG', '...Guys?', 'doug');
       await say('RUDY', "Look what you did! I'm taking my half!", 'rudy');
       take = 700000;
-      vt.gone = true;
+      await rudyLeaves(true);
+      game.tween(vt, 'jaseX', 14, 500, 'inOut');
       sfx.play('carDoor');
       heart(-1, 'Relationship ↓', L ? 'You gave him the word.' : 'She told you she had it.');
       await game.wait(2200);
@@ -391,7 +433,8 @@ const TALK = [
     ['fair', 'Then pay them with your quarter. Like we said. Fair is fair.', null, true],
   ] },
 ];
-async function talkDown(game) {
+// Each line that lands brings Rudy's gun down a third of the way; a bad one brings it back up a little.
+async function talkDown(game, vt) {
   const { ui, say, input } = game;
   let good = 0;
   for (const round of TALK) {
@@ -404,8 +447,9 @@ async function talkDown(game) {
     const [, line, reply, ok] = round.opts.find(o => o[0] === k);
     await say('LUCITA', line, 'lucita');
     if (k === 'jase') await say('JASE', 'Hey!', 'jase');
-    if (reply) await say('RUDY', reply, 'rudy');
     if (ok) good++;
+    game.tween(vt, 'lower', ok ? Math.min(1, vt.lower + 0.34) : Math.max(0, vt.lower - 0.15), 700, 'out');
+    if (reply) await say('RUDY', reply, 'rudy');
   }
   return good;
 }

@@ -349,6 +349,7 @@ export function makeArt(g) {
     a: '#c8313a', A: '#9a2028',          // store uniform red
     m: '#2b2b2b',                        // ski mask
     K: '#1b1b1f',                        // duffel bag
+    u: '#2c3a5c', U: '#1f2a44', q: '#a8a8a4',   // Doug: guard navy, gray hair
   });
   const recolor = (rows, map) => rows.map(r => [...r].map(c => map[c] ?? c).join(''));
   const masked = rows => rows.map((r, i) => i < 7 ? [...r].map(c => 'hsBtckov'.includes(c) ? 'm' : c).join('') : r);
@@ -357,6 +358,7 @@ export function makeArt(g) {
   const TINA = recolor(LUCITA_CASUAL, { c: 'v', w: 'n', W: 'N', d: 'j', D: 'J', o: 'k' });
   const LUCITA_MASK = masked(LUCITA_CASUAL), JASE_MASK = masked(JASE);
   const RUDY_MASK = masked(RUDY), TINA_MASK = masked(TINA);
+  const DOUG = recolor(JASE, { h: 'q', B: 'q', t: 's', g: 'u', G: 'U', x: 'u' });
   const pistol = (x, y) => { R(x, y, 5, 2, '#3a3a40'); R(x, y + 2, 2, 2, '#3a3a40'); };
   const duffel = (x, y) => { R(x, y + 2, 14, 8, PAL.K); R(x + 3, y, 8, 2, PAL.K); R(x + 2, y + 5, 10, 1, '#3a3a44'); };
 
@@ -513,17 +515,70 @@ export function makeArt(g) {
     R(80, 150, 22, 50, '#3a3a40'); R(10, 200, 160, 4, '#d8d0bc'); R(4, 204, 172, 4, '#cfc8b8');
     R(40, 94, 100, 8, '#ece6d6'); text('FIRST BANK', 90 - textW('FIRST BANK') / 2, 95, '#6a5a3a');
   }
-  function vault(open = true) {
-    R(0, 0, W, 230, '#6a7078'); for (let x = 0; x < W; x += 20) R(x, 0, 1, 230, '#5a6068');
-    R(0, 230, W, 90, '#4a4e54');
-    R(40, 50, 100, 130, '#2a2e34');                                                              // vault interior
-    for (let s = 0; s < 4; s++) { const y = 72 + s * 28; R(44, y + 14, 92, 2, '#8a8f96');
-      for (let x = 46; x < 134; x += 12) R(x, y + 6, 10, 8, s % 2 ? '#f2c14e' : '#6fbf73'); }
-    if (open) {                                                                                  // door swung open
-      for (let dy = -46; dy <= 46; dy += 2) { const hw = Math.floor(Math.sqrt(46 * 46 - dy * dy) / 2) * 2; R(146, 116 + dy, Math.max(4, hw / 3), 2, '#9aa2aa'); }
-      R(150, 110, 8, 12, '#d0d6dc');
-    }
+  // ---- The Job: the lobby, and the vault room ----
+  const disc = (cx, cy, r, c) => { for (let dy = -r; dy < r; dy += 2) { const hw = Math.floor(Math.sqrt(r * r - (dy + 1) * (dy + 1))); R(cx - hw, cy + dy, hw * 2, 2, c); } };
+  const ellipse = (cx, cy, rx, ry, c) => { for (let dy = -ry; dy < ry; dy += 2) { const hw = Math.round(rx * Math.sqrt(Math.max(0, 1 - ((dy + 1) / ry) ** 2))); R(Math.round(cx - hw), cy + dy, hw * 2, 2, c); } };
+  // The bank lobby. The camera hangs just under the ceiling tiles, so the crawlspace above it is out of its sight.
+  // o: { cam: 'green' | 'red', crawl (show the crawlspace cut away), dougUp (hands up) }
+  const LOBBY = { floorY: 198, doug: 112 };
+  function lobby(o = {}) {
+    if (o.crawl) {   // the crawlspace, cut away: joists, a duct, dust
+      R(0, 0, W, 58, '#7a6a56');
+      for (let x = 0; x < W; x += 24) R(x, 0, 3, 58, '#5a4c3c');
+      R(0, 10, W, 8, '#6a7078'); R(0, 10, W, 1, '#8a9098');
+    } else { R(0, 0, W, 58, '#e6dfcf'); for (let x = 0; x < W; x += 30) R(x, 0, 1, 58, '#d8d0bf'); }
+    R(0, 58, W, 6, '#bdb5a4'); for (let x = 0; x < W; x += 20) R(x, 58, 1, 6, '#a39b8a');      // ceiling tiles
+    R(0, 64, W, 166, '#dcd2bd'); [8, 92].forEach(x => R(x, 64, 10, 166, '#cdc1a8'));            // wall, pilasters
+    R(156, 64, 3, 6, '#555'); R(150, 70, 16, 8, '#3a3a40'); R(146, 72, 5, 4, '#3a3a40');       // camera, under the tiles
+    R(152, 72, 3, 3, o.cam === 'red' ? '#ff3b3b' : '#4cff6a');
+    R(146, 140, 30, 90, '#3a3e46'); R(146, 140, 30, 3, '#8a8f96'); text('VAULT', 150, 130, '#7a6a52');   // corridor
+    R(0, 150, 84, 40, 'rgba(170,210,225,.35)'); for (let x = 0; x < 84; x += 21) R(x, 150, 2, 40, '#a08a60');   // tellers
+    R(0, 188, 84, 3, '#a8865a'); R(0, 191, 84, 39, '#8a6a42'); text('TELLERS', 22, 140, '#7a6a52');
+    sprite(DOUG.slice(0, 10), LOBBY.doug, 184);                                                   // Doug, at his desk
+    if (o.dougUp) { R(LOBBY.doug - 2, 170, 2, 16, PAL.s); R(LOBBY.doug + 16, 170, 2, 16, PAL.s); }
+    else { R(LOBBY.doug + 13, 190, 3, 6, '#222'); }                                                // on his phone
+    R(100, 204, 46, 3, '#a07a52'); R(100, 207, 46, 23, '#7a5a3a');
+    R(0, 230, W, 90, '#c2b9a6'); for (let y = 230; y < H; y += 14) for (let x = ((y - 230) / 14) % 2 ? 14 : 0; x < W; x += 28) R(x, y, 14, 14, '#b3a993');
   }
+  // The vault room. o: { door: 0 closed .. 1 open, wheel (radians), cash: 1 full .. 0 bagged, lit (keypad green) }
+  const VAULT = { cx: 86, cy: 120, r: 46, floorY: 198 };
+  function vaultRoom(o = {}) {
+    const { cx, cy, r } = VAULT, door = o.door ?? 0;
+    R(0, 0, W, 230, '#5f666e'); for (let y = 0; y < 230; y += 40) R(0, y, W, 1, '#525860'); for (let x = 0; x < W; x += 30) R(x, 0, 1, 230, '#525860');
+    R(0, 230, W, 90, '#4a4e54');
+    disc(cx, cy, r + 6, '#3c4248');
+    disc(cx, cy, r, '#20242a');                                                                    // inside
+    let n = 0; const slots = [];
+    for (let s = 0; s < 4; s++) {
+      const y = cy - 30 + s * 18, hw = Math.floor(Math.sqrt(r * r - (y + 6 - cy) ** 2)) - 6;
+      R(cx - hw, y + 12, hw * 2, 2, '#8a8f96');
+      for (let x = cx - hw + 1; x + 10 <= cx + hw; x += 12) slots.push([x, y + 4, s % 2 ? '#f2c14e' : '#6fbf73']);
+    }
+    const keep = Math.round(slots.length * (o.cash ?? 1));
+    slots.slice(0, keep).forEach(([x, y, c]) => { R(x, y, 10, 8, c); R(x + 4, y, 2, 8, '#e8e0c8'); });
+    if (door < 1) {   // the door swings toward its hinge on the right, so it narrows as it opens
+      const hw = Math.max(5, r * (1 - door)), dx = cx + r - hw;
+      ellipse(dx, cy, hw + 2, r + 2, '#6e767e'); ellipse(dx, cy, hw, r, '#a2aab2'); ellipse(dx, cy, hw * 0.8, r * 0.8, '#8e969e');
+      if (door < 0.3) for (let i = 0; i < 12; i++) { const a = i * Math.PI / 6; R(Math.round(dx + Math.cos(a) * hw * 0.9) - 1, Math.round(cy + Math.sin(a) * r * 0.9) - 1, 3, 3, '#c8ced4'); }   // bolts
+      const k = hw / r, w = o.wheel ?? 0;
+      for (let j = 0; j < 3; j++) for (let t = -14; t <= 14; t += 1) {
+        const a = w + j * Math.PI / 3;
+        R(Math.round(dx + Math.cos(a) * t * k) - 1, Math.round(cy + Math.sin(a) * t) - 1, 2, 2, '#d6dce2');
+      }
+      R(Math.round(dx) - 3, cy - 3, 6, 6, '#e8ecf0');
+    } else R(cx + r + 2, cy - r + 6, 6, 2 * r - 12, '#a2aab2');
+    R(148, 104, 16, 24, '#2a2e34'); R(150, 106, 12, 5, o.lit ? '#4cff6a' : '#ff3b3b');           // keypad
+    for (let i = 0; i < 9; i++) R(150 + (i % 3) * 4, 113 + Math.floor(i / 3) * 4, 3, 3, '#7a8088');
+  }
+  // An arm holding a pistol from the shoulder at (x, y), pointing left (dir -1) or right (1).
+  // lower: 0 aimed level .. 1 pointed at the floor.
+  function gunArm(x, y, lower = 0, dir = -1, skin = PAL.k) {
+    g.save(); g.translate(x, y); g.scale(dir < 0 ? 1 : -1, 1); g.rotate(-lower * 1.2);
+    R(-12, -1, 12, 3, skin); R(-21, -4, 10, 4, '#2a2a30'); R(-14, 0, 3, 5, '#2a2a30'); R(-22, -4, 1, 2, '#666');
+    g.restore();
+  }
+
+
 
 
   // ---- Mission 3: traffic, a street that scrolls, a car wash ----
@@ -699,5 +754,5 @@ export function makeArt(g) {
   }
 
   const SIT_Y = 176;   // a JASE_SIT / LUCITA_SIT drawn at this y sits on the porch's top step
-  return { g, R, SIT_Y, CELL, cell, storePosts, ventanita, PAWN, pawnFront, waterTop, speedboatTop, policeBoatTop, searchCircle, headlightCone, heliTop, channel, lagoon, dock, rain, pot, sedan, cone, gator, chaseStreet, roadArrow, carWash, JASE_MASK, TINA_MASK, BAG, CLERK, FONT, JASE, JASE_SIT, LUCITA_CASUAL, LUCITA_HEAD, LUCITA_JUMP, LUCITA_MASK, P, PAL, RUDY, RUDY_MASK, TINA, alley, bankExterior, blueprintRoom, causeway, convertible, counter, daySky, duffel, ground, hotspot, house, kayak, manatee, marina, masked, nightSky, nightWater, palm, palmSmall, pawnRoom, windowCase, pistol, pixelHeart, policeCar, prison, recolor, sirenGlow, sky, sparks, speedboat, sprite, storeExterior, storeInterior, text, textW, vault };
+  return { g, R, SIT_Y, CELL, cell, DOUG, LOBBY, lobby, VAULT, vaultRoom, gunArm, storePosts, ventanita, PAWN, pawnFront, waterTop, speedboatTop, policeBoatTop, searchCircle, headlightCone, heliTop, channel, lagoon, dock, rain, pot, sedan, cone, gator, chaseStreet, roadArrow, carWash, JASE_MASK, TINA_MASK, BAG, CLERK, FONT, JASE, JASE_SIT, LUCITA_CASUAL, LUCITA_HEAD, LUCITA_JUMP, LUCITA_MASK, P, PAL, RUDY, RUDY_MASK, TINA, alley, bankExterior, blueprintRoom, causeway, convertible, counter, daySky, duffel, ground, hotspot, house, kayak, manatee, marina, masked, nightSky, nightWater, palm, palmSmall, pawnRoom, windowCase, pistol, pixelHeart, policeCar, prison, recolor, sirenGlow, sky, sparks, speedboat, sprite, storeExterior, storeInterior, text, textW };
 }
