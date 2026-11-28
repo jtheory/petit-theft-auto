@@ -204,10 +204,10 @@ export function makeArt(g) {
 
 
   // red convertible, top down, sun-faded, one primer-gray door. (x, y) = left end, wheel bottom.
-  function convertible(x, y, riders = false) {
+  function convertible(x, y, riders = false) {   // riders: true = both, 'driver' = just Jase
     const red = '#c9443f', redD = '#9a2f2c', redL = '#e8716a', chrome = '#d9dde2';
     if (riders) {
-      sprite(LUCITA_CASUAL.slice(0, 9), x + 22, y - 38);   // passenger, head and shoulders
+      if (riders !== 'driver') sprite(LUCITA_CASUAL.slice(0, 9), x + 22, y - 38);   // passenger, head and shoulders
       sprite(JASE.slice(0, 9), x + 42, y - 38);            // driver
     }
     R(x + 2, y - 20, 84, 12, red);                  // body
@@ -285,6 +285,19 @@ export function makeArt(g) {
       g.fillStyle = 'rgba(10,14,40,.5)'; g.fillRect(0, 0, W, H);
       for (let i = 0; i < 160; i += 2) { const hw = 13 + i * 0.25; g.fillStyle = 'rgba(200,215,255,.10)'; g.fillRect(Math.round(99 - hw + i * 0.15), 62 + i, Math.round(hw * 2), 2); }   // moonlight
     }
+  }
+  // a walk-up coffee window at dawn, on the sidewalk outside her sister's building
+  function ventanita(cups = 2) {
+    sky(150);
+    R(0, 110, W, 120, '#f2c6a0'); R(0, 110, W, 4, '#d9a880');                     // pastel building
+    for (let x = 10; x < W; x += 40) { R(x, 124, 18, 22, P.win); R(x, 124, 18, 2, '#fff3dc'); }
+    R(88, 150, 56, 10, '#e8705f'); for (let x = 88; x < 144; x += 8) R(x, 150, 4, 10, '#f4f1ea');   // awning
+    R(94, 162, 44, 26, '#3a2a20'); R(98, 166, 36, 18, '#ffd97a');                // the window, lit
+    R(92, 188, 48, 4, '#c8a070');
+    for (let i = 0; i < cups; i++) { R(108 + i * 8, 182, 4, 6, '#f4f1ea'); R(108 + i * 8, 181, 4, 1, '#6a4a3a'); }
+    text('CAFECITO', 116 - textW('CAFECITO') / 2, 141, '#7a2a20');
+    R(0, 230, W, 36, P.walk); R(0, 230, W, 2, P.walkD);
+    R(0, 266, W, 54, P.road); for (let x = 4; x < W; x += 24) R(x, 292, 12, 2, P.roadL);
   }
   // overseas highway: causeway over shallow teal water
   // scroll: world pixels travelled (moves the road, rail and pilings; the far key drifts slowly)
@@ -643,5 +656,5 @@ export function makeArt(g) {
   }
 
   const SIT_Y = 176;   // a JASE_SIT / LUCITA_SIT drawn at this y sits on the porch's top step
-  return { g, R, SIT_Y, CELL, cell, waterTop, speedboatTop, policeBoatTop, searchCircle, headlightCone, heliTop, channel, lagoon, dock, rain, pot, sedan, cone, gator, chaseStreet, roadArrow, carWash, JASE_MASK, TINA_MASK, BAG, CLERK, FONT, JASE, JASE_SIT, LUCITA_CASUAL, LUCITA_HEAD, LUCITA_JUMP, LUCITA_MASK, P, PAL, RUDY, RUDY_MASK, TINA, alley, bankExterior, blueprintRoom, causeway, convertible, counter, daySky, duffel, ground, hotspot, house, kayak, manatee, marina, masked, nightSky, nightWater, palm, palmSmall, pawnRoom, windowCase, pistol, pixelHeart, policeCar, prison, recolor, sirenGlow, sky, sparks, speedboat, sprite, storeExterior, storeInterior, text, textW, vault };
+  return { g, R, SIT_Y, CELL, cell, ventanita, waterTop, speedboatTop, policeBoatTop, searchCircle, headlightCone, heliTop, channel, lagoon, dock, rain, pot, sedan, cone, gator, chaseStreet, roadArrow, carWash, JASE_MASK, TINA_MASK, BAG, CLERK, FONT, JASE, JASE_SIT, LUCITA_CASUAL, LUCITA_HEAD, LUCITA_JUMP, LUCITA_MASK, P, PAL, RUDY, RUDY_MASK, TINA, alley, bankExterior, blueprintRoom, causeway, convertible, counter, daySky, duffel, ground, hotspot, house, kayak, manatee, marina, masked, nightSky, nightWater, palm, palmSmall, pawnRoom, windowCase, pistol, pixelHeart, policeCar, prison, recolor, sirenGlow, sky, sparks, speedboat, sprite, storeExterior, storeInterior, text, textW, vault };
 }

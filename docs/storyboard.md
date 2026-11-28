@@ -255,6 +255,12 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 - **Manatee:** at about 70% it surfaces. HOLD to sit still (within 7 seconds): it stays, "I'd hate them with you.", +1 heart ("A manatee was involved."). Fidget: "It left. You have to be still sometimes, Jase."
 - **End card:** DATE COMPLETE, "Mangroves paddled: 1 of 1", relationship level.
 
+**As Lucita** (a "Who leads?" pick before the date; it's the first mission that offers one):
+- She texts Jase: "that mangrove spot from ur letters. tomorrow?" (what he'd like: "YES" / "wait really?" / "i'll pick u up. 5:45"), or "brunch tomorrow? bottomless mimosas" (he talks her round: "or. hear me out" / "the mangrove spot? i found it again"), or doesn't ask (`DATE SKIPPED` / "He would have said yes."; the finale line becomes Jase's "We never did see the mangroves.").
+- 5:48 AM, the walk-up window outside her sister's building: TAP to grab two cafecitos before the convertible pulls up, then HOLD to get in.
+- At the dock: "Cafecito? From the window?" / "Don't make it a thing." (or "...Should we have gotten coffee?" / "Yes.").
+- Paddling and the manatee are the same; Jase gets the teasing lines ("Other side, Lucita."; if it leaves: "You have to be still sometimes." / "Don't.").
+
 ---
 
 ## Beat 5: The Text (draft 1)

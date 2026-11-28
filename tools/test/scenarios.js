@@ -73,7 +73,7 @@ export const scenarios = {
   // Play mission n start to finish. o: { n, file (default beatN), picks, flags, hearts, money, expect: { flagPath: value } }
   async mission(game, radio, o) {
     const mod = await import(`../missions/${o.file ?? 'beat' + o.n}.js`);
-    game.state = { mission: o.n, hearts: o.hearts ?? 2, money: o.money ?? 12, flags: o.flags ?? {} };
+    game.state = { mission: o.n, hearts: o.hearts ?? 2, money: o.money ?? 12, flags: o.flags ?? {}, lead: o.lead ?? 'jase' };
     radio.setContext(game.state.flags);
     const ap = autoplay(game, o.picks);
     const t0 = performance.now();

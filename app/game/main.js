@@ -132,6 +132,22 @@ async function title(pad) {
   await game.wait(1200);
 }
 
+// Missions either of them can lead (the rest are locked to one, like Mission 2 to Jase): who does what
+const LEADS = {
+  4: ['He asks her out.', 'She asks him out.'],
+};
+
+async function pickLead() {
+  const [k, name] = MISSION_NAMES[game.state.mission - 1];
+  const [j, l] = LEADS[game.state.mission];
+  game.setScene(a => { a.R(0, 0, 180, 320, '#0e0f16'); a.sprite(a.JASE, 60, 38); a.sprite(a.LUCITA_CASUAL, 104, 38); });
+  game.ui.choices(`${k}: ${name}`, [['jase', 'Play as Jase', j], ['lucita', 'Play as Lucita', l]], 'Who leads?');
+  game.state.lead = await game.input.pick();
+  sfx.play('click');
+  game.ui.choices(null);
+  await game.wait(400);
+}
+
 async function run() {
   await gate();
   if (params.has('skip')) await audioCore().start().catch(() => {});
@@ -143,6 +159,7 @@ async function run() {
   while (true) {
     const m = MISSIONS[game.state.mission - 1];
     radio.setContext(game.state.flags);
+    if (m && LEADS[game.state.mission]) await pickLead();
     if (m) await m(game, radio);
     else game.reset();   // a save from a mission that no longer exists: start over
   }

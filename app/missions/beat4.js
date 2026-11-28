@@ -3,6 +3,9 @@
 //
 //   asking    "kayak tomorrow? i found a spot" / "u up" ("ask me properly") / don't ask (date skipped, remembered)
 //   coffee    she said bring coffee: a short window to grab it on the way out
+// As Lucita (state.lead): she asks him. The mangrove spot from his letters is the thing he'd like (brunch gets
+// talked round to it). She grabs two cafecitos from the window downstairs before he pulls up, then he drives.
+// Paddling and the manatee are the same, with the teasing lines swapped round.
 //   paddling  tap LEFT and RIGHT sides in turn. Same side twice: a slow circle.
 //   manatee   HOLD to sit still and it stays (+1 heart). Fidget and it leaves.
 
@@ -13,19 +16,21 @@ import { LEVEL_NAMES } from './beat2.js';
 export default async function lowTide(game, radio) {
   const { ui, say, input, state } = game;
   const f = state.flags;
-  const date = f.date = { asked: null, coffee: false, circles: 0, manatee: false };
+  const L = state.lead === 'lucita';
+  const date = f.date = { lead: L ? 'lucita' : 'jase', asked: null, coffee: false, circles: 0, manatee: false };
   const houseState = () => ({ roof: f.roofFixed ? 1 : 0, porch: f.porchPainted ? 1 : 0, lit: true, boarded: !f.grouted, patched: !!f.grouted });
 
   // ---------------- Asking ----------------
   game.setScene(a => {
     a.sky(170); a.ground(); a.house(houseState()); a.palm(10, 214); a.palm(166, 206);
     if (!f.roofFixed) a.pot(102, 190, game.t);
-    a.sprite(a.JASE, 40, 214);
+    a.sprite(L ? a.LUCITA_CASUAL : a.JASE, 40, 214);
   });
   ui.dim(true, 0.4);
-  const msgs = [];
-  const text = async (who, t, gap = 900) => { msgs.push([who, t]); ui.thread('Lucita', msgs); if (who === 'them') sfx.play('textPing'); else sfx.play('click'); await game.wait(gap); };
-  ui.thread('Lucita', msgs, [['kayak', 'kayak tomorrow? i found a spot'], ['uup', 'u up'], ['skip', "Don't ask"]]);
+  const msgs = [], them = L ? 'Jase' : 'Lucita';
+  const text = async (who, t, gap = 900) => { msgs.push([who, t]); ui.thread(them, msgs); if (who === 'them') sfx.play('textPing'); else sfx.play('click'); await game.wait(gap); };
+  if (L) ui.thread(them, msgs, [['kayak', 'that mangrove spot from ur letters. tomorrow?'], ['brunch', 'brunch tomorrow? bottomless mimosas'], ['skip', "Don't ask"]]);
+  else ui.thread(them, msgs, [['kayak', 'kayak tomorrow? i found a spot'], ['uup', 'u up'], ['skip', "Don't ask"]]);
   let ask = await input.pick();
   if (ask === 'uup') {
     await text('me', 'u up');
@@ -37,44 +42,85 @@ export default async function lowTide(game, radio) {
   }
   if (ask === 'skip') {
     if (msgs.length) await text('me', 'never mind');
-    await text('them', 'ok', 1600);
+    if (!L) await text('them', 'ok', 1600);
     ui.thread(null);
     ui.dim(false);
-    f.skippedDate = true;
-    ui.el('lost', 'passed', '<div class="big" style="font-size:24px;color:#aaa;text-shadow:none">DATE SKIPPED</div><div class="mn">Low Tide</div><div class="fx2">She said "ok."</div>');
+    f.skippedDate = L ? 'lucita' : true;
+    ui.el('lost', 'passed', `<div class="big" style="font-size:24px;color:#aaa;text-shadow:none">DATE SKIPPED</div><div class="mn">Low Tide</div><div class="fx2">${L ? 'He would have said yes.' : 'She said "ok."'}</div>`);
     await game.wait(3200);
     ui.hide('lost');
     state.mission = 5;
     game.save();
     return;
   }
-  date.asked = date.asked ?? 'kayak';
-  await text('me', 'kayak tomorrow? i found a spot');
-  await text('them', 'who is this');
-  await text('them', 'lol');
-  await text('them', 'ok. 6am. bring coffee', 2200);
+  date.asked = date.asked ?? ask;
+  if (!L) {
+    await text('me', 'kayak tomorrow? i found a spot');
+    await text('them', 'who is this');
+    await text('them', 'lol');
+    await text('them', 'ok. 6am. bring coffee', 2200);
+  } else if (ask === 'kayak') {
+    await text('me', 'that mangrove spot from ur letters. tomorrow?');
+    await text('them', 'YES');
+    await text('them', 'wait really?');
+    await text('them', "i'll pick u up. 5:45", 2200);
+  } else {
+    await text('me', 'brunch tomorrow? bottomless mimosas');
+    await text('them', 'brunch!!');
+    await text('them', 'or. hear me out');
+    await text('them', 'the mangrove spot? i found it again');
+    await text('me', 'ok. pick me up 5:45', 2200);
+  }
   ui.thread(null);
   ui.dim(false);
   sfx.play('card');
   await ui.card('Date  ·  Optional', 'Low Tide', 3000);
 
   // ---------------- 5:48 AM. Coffee. ----------------
-  const morning = { cup: false };
-  game.setScene(a => {
-    a.sky(150); a.ground(); a.house({ ...houseState(), lit: true }); a.palm(10, 214); a.palm(166, 206);
-    a.convertible(84, 286);
-    a.sprite(a.JASE, 118, 214);
-    if (morning.cup) { a.R(134, 230, 4, 5, '#f4f1ea'); a.R(134, 229, 4, 1, '#6a4a3a'); }
-  });
-  ui.hud({ hearts: state.hearts, money: state.money, time: '5:48 AM' });
-  ui.prompt('TAP', 'Grab the coffee');
-  date.coffee = await input.tapWithin(3500);
-  ui.prompt(null);
-  if (date.coffee) { morning.cup = true; sfx.play('click'); }
-  sfx.play('engine');
-  await game.wait(900);
-  ui.dim(true, 1);
-  await game.wait(700);
+  if (L) await pickup();
+  else await coffeeRun();
+  async function pickup() {   // as Lucita: two cafecitos from the window before he pulls up
+    const m = { carX: -100, cups: 2, holding: false };
+    game.setScene(a => {
+      a.ventanita(m.cups);
+      a.convertible(Math.round(m.carX), 286, 'driver');
+      a.sprite(a.LUCITA_CASUAL, 112, 214);
+      if (m.holding) { a.R(128, 230, 4, 5, '#f4f1ea'); a.R(132, 232, 4, 5, '#f4f1ea'); }
+    });
+    ui.hud({ hearts: state.hearts, money: state.money, time: '5:48 AM', minimap: false });
+    sfx.play('engine');
+    game.tween(m, 'carX', 46, 3500, 'out');
+    ui.prompt('TAP', 'Grab two cafecitos', 'high');
+    date.coffee = await input.tapWithin(3500);
+    ui.prompt(null);
+    if (date.coffee) { m.cups = 0; m.holding = true; sfx.play('register'); }
+    await game.wait(600);
+    const fill = ui.prompt('HOLD', 'Get in', 'high');
+    await input.hold(700, p => fill(p));
+    ui.prompt(null);
+    sfx.play('carDoor');
+    await game.wait(500);
+    ui.dim(true, 1);
+    await game.wait(700);
+  }
+  async function coffeeRun() {
+    const morning = { cup: false };
+    game.setScene(a => {
+      a.sky(150); a.ground(); a.house({ ...houseState(), lit: true }); a.palm(10, 214); a.palm(166, 206);
+      a.convertible(84, 286);
+      a.sprite(a.JASE, 118, 214);
+      if (morning.cup) { a.R(134, 230, 4, 5, '#f4f1ea'); a.R(134, 229, 4, 1, '#6a4a3a'); }
+    });
+    ui.hud({ hearts: state.hearts, money: state.money, time: '5:48 AM' });
+    ui.prompt('TAP', 'Grab the coffee');
+    date.coffee = await input.tapWithin(3500);
+    ui.prompt(null);
+    if (date.coffee) { morning.cup = true; sfx.play('click'); }
+    sfx.play('engine');
+    await game.wait(900);
+    ui.dim(true, 1);
+    await game.wait(700);
+  }
 
   // ---------------- The dock ----------------
   const k = { scroll: 0, v: 0, spin: 0, boarded: false, manY: null, heartY: null, flip: 1 };
@@ -97,7 +143,13 @@ export default async function lowTide(game, radio) {
   });
   ui.hud({ hearts: state.hearts, money: state.money, time: '6:04 AM' });
   ui.dim(false);
-  if (date.coffee) await say('LUCITA', 'You brought coffee.', 'lucita');
+  if (L && date.coffee) {
+    await say('JASE', 'Cafecito? From the window?', 'jase');
+    await say('LUCITA', "Don't make it a thing.", 'lucita');
+  } else if (L) {
+    await say('JASE', '...Should we have gotten coffee?', 'jase');
+    await say('LUCITA', 'Yes.', 'lucita');
+  } else if (date.coffee) await say('LUCITA', 'You brought coffee.', 'lucita');
   else await say('LUCITA', 'No coffee.', 'lucita');
   let fill = ui.prompt('HOLD', 'Get in');
   await input.hold(700, p => fill(p));
@@ -130,8 +182,8 @@ export default async function lowTide(game, radio) {
           game.tween(k, 'spin', 0, 900, 'out');
           progress = Math.max(0, progress - 0.02);
           sfx.play('paint');
-          if (date.circles === 1) line('LUCITA', "We're going in circles.", 'lucita');
-          else if (date.circles === 4) line('LUCITA', 'Other side, Jase.', 'lucita');
+          if (date.circles === 1) line(...(L ? ['JASE', "We're going in circles.", 'jase'] : ['LUCITA', "We're going in circles.", 'lucita']));
+          else if (date.circles === 4) line(...(L ? ['JASE', 'Other side, Lucita.', 'jase'] : ['LUCITA', 'Other side, Jase.', 'lucita']));
           last = null;
           hint(null);
           return;
@@ -192,8 +244,14 @@ export default async function lowTide(game, radio) {
     k.heartY = null;
   } else {
     await game.tween(k, 'manY', 290, 900);
-    await say('LUCITA', 'It left.', 'lucita');
-    await say('LUCITA', 'You have to be still sometimes, Jase.', 'lucita');
+    if (L) {
+      await say('JASE', 'It left.', 'jase');
+      await say('JASE', 'You have to be still sometimes.', 'jase');
+      await say('LUCITA', "Don't.", 'lucita');
+    } else {
+      await say('LUCITA', 'It left.', 'lucita');
+      await say('LUCITA', 'You have to be still sometimes, Jase.', 'lucita');
+    }
   }
   k.manY = null;
 

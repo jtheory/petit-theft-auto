@@ -66,7 +66,8 @@ export default async function ending(game, radio) {
     await game.wait(2500);
     await say('LUCITA', "We can't stay.", 'lucita');
     await say('JASE', 'I know.', 'jase');
-    if (f.skippedDate) await say('LUCITA', 'You never take me anywhere.', 'lucita');
+    if (f.skippedDate === 'lucita') await say('JASE', 'We never did see the mangroves.', 'jase');
+    else if (f.skippedDate) await say('LUCITA', 'You never take me anywhere.', 'lucita');
     if (f.ring === 'got') await say('LUCITA', "Marisol hasn't taken that ring off.", 'lucita');
     await game.wait(5000);
     sfx.play('card');
@@ -88,7 +89,8 @@ export default async function ending(game, radio) {
     const pad = await playLoop('pad', { vol: 0.8, fadeIn: 3 });
     ui.letterbox(true);
     await game.wait(2000);
-    if (f.skippedDate) await say('LUCITA', 'You never take me anywhere.', 'lucita');
+    if (f.skippedDate === 'lucita') await say('JASE', 'We never did see the mangroves.', 'jase');
+    else if (f.skippedDate) await say('LUCITA', 'You never take me anywhere.', 'lucita');
     await say('LUCITA', 'I needed you to show up, Jase. Not just for the jobs.', 'lucita');
     if (f.ring === 'promised' || f.ring === 'got') {   // said without turning around
       game.tween(w, 'lx', 150, 2000, 'linear');
