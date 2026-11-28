@@ -7,9 +7,15 @@
 //           You can't drill while you're on your phone, and the timer keeps running.
 //   ring    only if the safe opens with RING_SECS or more left on the patrol clock. Then it's your call.
 //           Got it: +1 heart. Promised and didn't: -1. Said "no time" and didn't: no change. Ignored her: -1.
+// As Lucita (state.lead): you're the lookout, out front in the car. Jase drills on his own clock.
+//   radio   SWIPE to change station; it's 2 AM and you have time to kill
+//   scout   tap the alley: she walks over and finds the back way out (a clean getaway; otherwise you pass the
+//           patrol on the main road, 1 siren). Then the front window appears: she sees Marisol's ring and texts
+//           him. If he's still inside, he grabs it on the way out (+1 heart). If he's already out: too late.
 
 import { sfx } from '../audio/sfx.js';
 import { playLoop } from '../audio/music.js';
+import { makeChatter } from '../game/say.js';
 
 const PATROL_SECS = 45;
 const DRILL_SECS = 20;
@@ -42,6 +48,7 @@ export default async function cashForGold(game, radio) {
   ui.letterbox(false);
   ui.dim(true, 1);
   await game.wait(500);
+  if (state.lead === 'lucita') return lookout(game, radio);
 
   // ---------------- The safe ----------------
   let reply = null, ring = null, busts = 0;
@@ -275,4 +282,176 @@ async function drill(game, reply, busts) {
   }
   ui.hud(null);
   return { ok: outcome, text: d.text, ring };
+}
+
+// ---------------- As Lucita: lookout ----------------
+const JASE_SECS = 26;   // how long the safe takes him
+
+async function lookout(game, radio) {
+  const { ui, say, input, state, art } = game;
+  const f = state.flags;
+  const L = { t: 0, progress: 0, out: false, lx: 0, ly: 242, bob: false, scouted: 0, route: false, ringSeen: false,
+    glint: false, ringGone: false, jx: null, jaseOut: false, carX: 30, ring: 'unseen', scouting: false };
+  window.__lookout = L;   // for tests and the console
+  game.setScene((a, t) => {
+    a.pawnFront({ glint: L.glint && Math.floor(t * 4) % 2 === 0, ringGone: L.ringGone, lit: !L.jaseOut });
+    a.convertible(Math.round(L.carX), 314, L.out ? false : 'lucita');
+    if (L.out) a.sprite(a.LUCITA_CASUAL, Math.round(L.lx), Math.round(L.ly) - (L.bob && Math.floor(t * 8) % 2 ? 1 : 0));
+    if (L.jx !== null) { a.sprite(a.JASE_MASK, Math.round(L.jx), 200); a.duffel(Math.round(L.jx) - 12, 220); }
+    const spot = !L.scouting && L.scouted < 2 && !L.jaseOut ? art.PAWN[L.scouted === 0 ? 'alley' : 'window'] : null;
+    if (spot) { a.g.globalAlpha = 0.55 + 0.45 * Math.sin(t * 6); a.hotspot(spot[0], spot[1]); a.g.globalAlpha = 1; }
+  });
+  const hud = (wanted = 0) => ui.hud({ hearts: state.hearts, money: state.money, time: '2:14 AM', minimap: false, wanted });
+  hud();
+  ui.dim(false);
+  await radio.turnOn('gator', { quiet: true });
+  radio.volume(0.35, 1);
+  ui.prompt('SWIPE', 'Change the station  ·  TAP to scout', 'high');
+  setTimeout(() => ui.prompt(null), 3500);
+
+  const chat = makeChatter(say);
+  const toCar = { x: 70, y: 270 };   // where she steps out
+  const walkTo = async (x, y, ms) => { L.bob = true; await Promise.all([game.tween(L, 'lx', x, ms, 'linear'), game.tween(L, 'ly', y, ms, 'linear')]); L.bob = false; };
+
+  async function scout() {
+    L.scouting = true;
+    const which = L.scouted === 0 ? 'alley' : 'window';
+    const [sx, sy] = art.PAWN[which];
+    sfx.play('carDoor');
+    Object.assign(L, { out: true, lx: toCar.x, ly: toCar.y - 32 });
+    await walkTo(sx - 9, 210, 1600);
+    await game.wait(700);
+    if (which === 'alley') {
+      L.route = true;
+      sfx.play('toast');
+      ui.toast('Escape route', 'The alley cuts through to Bayshore.', '#5ad1ff', 2400);
+      chat.line('', "Back way out. Good.", 'lucitaInner');
+    } else {
+      L.ringSeen = true;
+      L.glint = true;
+      sfx.play('drip');
+      await game.wait(600);
+      await textJase();
+    }
+    L.scouted++;
+    await walkTo(toCar.x, toCar.y - 32, 1400);
+    sfx.play('carDoor');
+    L.out = false;
+    L.scouting = false;
+  }
+
+  async function textJase() {
+    const msgs = [];
+    const send = async (who, m, gap = 900) => { msgs.push([who, m]); ui.thread('Jase', msgs); sfx.play(who === 'me' ? 'click' : 'textPing'); await game.wait(gap); };
+    await send('me', 'jase. front window. gold ring w the little green stone');
+    await send('me', "that's marisol's. her quince ring");
+    await send('me', 'grab it on ur way out??', 1400);
+    if (!L.jaseOut) { await send('them', '❤️ on it', 1200); L.ring = 'got'; }
+    else { await send('them', "i'm already out", 600); await send('them', 'sorry babe', 1200); L.ring = 'late'; }
+    ui.thread(null);
+  }
+
+  input.waiter = {
+    down() {}, move() {}, done() {},
+    up(g) {
+      if (L.scouting || L.jaseOut) return;
+      if (Math.abs(g.dx) > 50 && Math.abs(g.dx) > Math.abs(g.dy)) { g.dx < 0 ? radio.next() : radio.prev(); return; }
+      if (!g.tap || L.scouted >= 2) return;
+      const w = input.toWorld(g.x, g.y), spot = art.PAWN[L.scouted === 0 ? 'alley' : 'window'];
+      if (Math.hypot(w.x - spot[0], w.y - spot[1]) <= 22) scout();
+    },
+  };
+  // expose the current scouting spot to the test autoplayer, like input.pick does
+  Object.defineProperty(input.waiter, 'regions', { get: () => (!L.scouting && L.scouted < 2 && !L.jaseOut) ? [{ key: 'scout', x: art.PAWN[L.scouted === 0 ? 'alley' : 'window'][0], y: art.PAWN[L.scouted === 0 ? 'alley' : 'window'][1] }] : [] });
+
+  // Jase drills on his own; the safe opens at JASE_SECS. He comes out once she's back in the car.
+  await new Promise(resolve => {
+    let last = performance.now();
+    const step = now => {
+      const dt = Math.min(0.05, (now - last) / 1000); last = now;
+      L.t += dt;
+      L.progress = Math.min(1, L.t / JASE_SECS);
+      ui.progress('Safe', L.progress * 100, 'left');
+      ui.radioLive(radio.status());
+      if (L.progress >= 1 && !L.jaseOut) {
+        L.jaseOut = true;
+        sfx.play('register');
+        ui.toast('Safe open', 'Jase is coming out.', '#9be37a', 1800);
+      }
+      if (L.jaseOut && !L.scouting) return resolve();
+      requestAnimationFrame(step);
+    };
+    requestAnimationFrame(step);
+  });
+  input.waiter = null;
+  ui.progress(false);
+  ui.prompt(null);
+
+  // He comes out (by the window, if she asked in time)
+  L.jx = 92;
+  if (L.ring === 'got') {
+    L.bob = true;
+    await game.tween(L, 'jx', 50, 700, 'linear');
+    sfx.play('grout');
+    L.ringGone = true; L.glint = false;
+    ui.toast('Got it', "Marisol's ring", '#f2c14e', 1600);
+    await game.wait(700);
+  }
+  await game.tween(L, 'jx', 90, 600, 'linear');
+  L.jx = null;
+  sfx.play('carDoor');
+  await chat.idle();
+  ui.radio(null);
+  radio.volume(0, 1); setTimeout(() => radio.turnOff(), 1100);
+
+  // ---------------- Escape ----------------
+  f.lookout = { route: L.route, ringSeen: L.ringSeen };
+  f.ring = L.ring;
+  f.safeBusts = 0;
+  state.money += 2340;
+  const es = { ring: false, heartY: null, carX: 30 };
+  game.setScene(a => {
+    a.alley();
+    a.convertible(Math.round(es.carX), 262, true);
+    if (es.ring) { a.R(68, 228, 4, 3, '#f2c14e'); a.R(69, 227, 2, 1, '#3fdc7a'); }
+    if (es.heartY !== null) a.pixelHeart(72, Math.round(es.heartY));
+  });
+  hud(L.route ? 0 : 1);
+  if (L.route) {
+    await say('LUCITA', 'Alley. Cuts through to Bayshore.', 'lucita');
+    sfx.play('engine');
+    ui.toast('Clean getaway', 'Took the back way.', '#5ad1ff', 2000);
+    await game.wait(1200);
+  } else {
+    sfx.play('siren');
+    await say('JASE', 'Was that the patrol?', 'jase');
+    await say('LUCITA', "Don't look at it.", 'lucita');
+  }
+  const hud2 = () => hud(L.route ? 0 : 1);
+  if (L.ring === 'got') {
+    await say('JASE', '...And this.', 'jase');
+    es.ring = true;
+    sfx.play('toast');
+    await game.wait(900);
+    await say('LUCITA', "That's hers. That's really hers.", 'lucita');
+    state.hearts = Math.min(4, state.hearts + 1);
+    es.heartY = 214;
+    game.tween(es, 'heartY', 198, 1400, 'out');
+    sfx.play('heartUp');
+    hud2();
+    ui.toast('Relationship ↑', "He got Marisol's ring back.", '#ff5d8f');
+    await game.wait(2400);
+  } else if (L.ring === 'late') {
+    await say('JASE', 'I was already out. I\'m sorry.', 'jase');
+    await say('LUCITA', '...It\'s still there. Next time.', 'lucita');
+  }
+  await game.wait(500);
+  ui.hud(null);
+  ui.dim(true, 0.45);
+  sfx.play('passed');
+  await ui.passed('MISSION PASSED', 'Cash for Gold', '$2,340',
+    L.ring === 'got' ? "Marisol's ring: recovered." : L.route ? 'Clean getaway.' : 'Hidden effect logged.', () => input.tap());
+  ui.dim(false);
+  state.mission = 6;
+  game.save();
 }

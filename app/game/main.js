@@ -135,6 +135,7 @@ async function title(pad) {
 // Missions either of them can lead (the rest are locked to one, like Mission 2 to Jase): who does what
 const LEADS = {
   4: ['He asks her out.', 'She asks him out.'],
+  5: ['He cracks the safe.', 'She keeps lookout.'],
 };
 
 async function pickLead() {

@@ -204,9 +204,10 @@ export function makeArt(g) {
 
 
   // red convertible, top down, sun-faded, one primer-gray door. (x, y) = left end, wheel bottom.
-  function convertible(x, y, riders = false) {   // riders: true = both, 'driver' = just Jase
+  function convertible(x, y, riders = false) {   // riders: true = both, 'driver' = just Jase, 'lucita' = her, driving
     const red = '#c9443f', redD = '#9a2f2c', redL = '#e8716a', chrome = '#d9dde2';
-    if (riders) {
+    if (riders === 'lucita') sprite(LUCITA_CASUAL.slice(0, 9), x + 42, y - 38);
+    else if (riders) {
       if (riders !== 'driver') sprite(LUCITA_CASUAL.slice(0, 9), x + 22, y - 38);   // passenger, head and shoulders
       sprite(JASE.slice(0, 9), x + 42, y - 38);            // driver
     }
@@ -442,6 +443,25 @@ export function makeArt(g) {
     R(130, 184, 4, 8, '#333'); R(150, 170, 6, 30, '#8a949c');
     R(8, 132, textW('CASH 4 GOLD') + 8, 11, '#1b1b1f'); text('CASH 4 GOLD', 12, 135, '#f2c14e');
   }
+  // Cash 4 Gold from the street, 2 AM: the front window (Marisol's ring in it), the door, and the alley beside it
+  const PAWN = { alley: [158, 214], window: [44, 200] };   // where Lucita scouts
+  function pawnFront(o = {}) {
+    nightSky(16);
+    R(0, 100, 142, 132, '#5a4a52'); for (let y = 106; y < 232; y += 8) R(0, y, 142, 1, '#4e4048');
+    R(142, 120, 38, 112, '#15151c');                                                   // the alley
+    R(160, 130, 2, 80, '#4a4a52'); R(156, 128, 10, 4, '#ffe08a');                     // its one light
+    g.fillStyle = 'rgba(255,224,138,.10)'; g.fillRect(146, 132, 30, 100);
+    R(8, 116, textW('CASH 4 GOLD') + 8, 11, '#1b1b1f'); text('CASH 4 GOLD', 12, 119, '#f2c14e');
+    R(16, 168, 58, 50, '#2a2630'); R(18, 170, 54, 46, 'rgba(255,240,200,.18)');      // front window
+    R(20, 204, 50, 12, '#5a4a38'); R(22, 196, 46, 8, 'rgba(180,220,230,.25)');       // display case
+    R(26, 200, 5, 4, '#c8c0b0'); R(54, 199, 7, 5, '#8a8a90');
+    if (!o.ringGone) { R(42, 200, 5, 4, '#f2c14e'); R(43, 201, 3, 2, '#5a4a38'); R(44, 199, 2, 1, '#3fdc7a'); }
+    if (!o.ringGone && o.glint) { R(47, 196, 1, 3, '#fff'); R(46, 197, 3, 1, '#fff'); }
+    R(88, 176, 24, 56, '#2a2228'); R(106, 202, 2, 4, '#c8a070');                     // door
+    if (o.lit) { R(90, 178, 20, 6, '#ffd97a'); }                                       // light in the back room
+    R(0, 232, W, 30, P.walk); R(0, 232, W, 2, P.walkD);
+    R(0, 262, W, 58, P.road); for (let x = 4; x < W; x += 24) R(x, 290, 12, 2, P.roadL);
+  }
   // the front-window display case in the pawn shop, with Marisol's ring (gold, little green stone)
   function windowCase(ring = true, glint = false) {
     R(6, 186, 52, 26, '#5a4a38'); R(6, 186, 52, 2, '#7a6a52');
@@ -656,5 +676,5 @@ export function makeArt(g) {
   }
 
   const SIT_Y = 176;   // a JASE_SIT / LUCITA_SIT drawn at this y sits on the porch's top step
-  return { g, R, SIT_Y, CELL, cell, ventanita, waterTop, speedboatTop, policeBoatTop, searchCircle, headlightCone, heliTop, channel, lagoon, dock, rain, pot, sedan, cone, gator, chaseStreet, roadArrow, carWash, JASE_MASK, TINA_MASK, BAG, CLERK, FONT, JASE, JASE_SIT, LUCITA_CASUAL, LUCITA_HEAD, LUCITA_JUMP, LUCITA_MASK, P, PAL, RUDY, RUDY_MASK, TINA, alley, bankExterior, blueprintRoom, causeway, convertible, counter, daySky, duffel, ground, hotspot, house, kayak, manatee, marina, masked, nightSky, nightWater, palm, palmSmall, pawnRoom, windowCase, pistol, pixelHeart, policeCar, prison, recolor, sirenGlow, sky, sparks, speedboat, sprite, storeExterior, storeInterior, text, textW, vault };
+  return { g, R, SIT_Y, CELL, cell, ventanita, PAWN, pawnFront, waterTop, speedboatTop, policeBoatTop, searchCircle, headlightCone, heliTop, channel, lagoon, dock, rain, pot, sedan, cone, gator, chaseStreet, roadArrow, carWash, JASE_MASK, TINA_MASK, BAG, CLERK, FONT, JASE, JASE_SIT, LUCITA_CASUAL, LUCITA_HEAD, LUCITA_JUMP, LUCITA_MASK, P, PAL, RUDY, RUDY_MASK, TINA, alley, bankExterior, blueprintRoom, causeway, convertible, counter, daySky, duffel, ground, hotspot, house, kayak, manatee, marina, masked, nightSky, nightWater, palm, palmSmall, pawnRoom, windowCase, pistol, pixelHeart, policeCar, prison, recolor, sirenGlow, sky, sparks, speedboat, sprite, storeExterior, storeInterior, text, textW, vault };
 }

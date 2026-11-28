@@ -305,6 +305,14 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 - **Escape:** "Did you get it?" / "The safe? Yeah." / "Jase." Got the ring: "That's hers. That's really hers.", +1 heart. Promised and didn't: "You said you were on it.", -1. Said no time and didn't: no change. Ignored her: -1. End card: $2,340, "Marisol's ring: recovered." or "still in the window."
 - Tested: rhythm opens the safe with about 11 seconds left; holding nonstop gets busted.
 
+**As Lucita: lookout** ("Who leads?" pick: he cracks the safe / she keeps lookout):
+- Out front in the convertible at 2 AM, across from the shop. The car radio plays; SWIPE to change station. Jase drills on his own clock (about 26 seconds; a "Safe" bar).
+- **Scout:** TAP the alley and she walks over: `Escape route: The alley cuts through to Bayshore.` Then the front window lights up as a second spot: she sees Marisol's ring (it glints) and texts him ("grab it on ur way out??").
+  - Still inside: "❤️ on it". He comes out by the window and pops the case. In the car: "...And this." / "That's hers. That's really hers." +1 heart.
+  - Already out: "i'm already out" / "sorry babe". "I was already out. I'm sorry." / "...It's still there. Next time." No change.
+  - Never scouted the window: the ring stays (credits: "Never spotted").
+- **Getaway:** with the route, "Alley. Cuts through to Bayshore." (`Clean getaway`, no sirens). Without it you pass the patrol on the main road (1 siren): "Was that the patrol?" / "Don't look at it."
+
 ---
 
 ## Beat 6: The Channel (draft 1)

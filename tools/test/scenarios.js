@@ -27,7 +27,8 @@ function steerBoat(s) {
   s.tx = s.bx + ax * 40; s.ty = s.by + ay * 40;
 }
 
-function autoplay(game, picks = []) {
+function autoplay(game, picks = [], o = {}) {
+  const t0 = performance.now();
   let stop = false, side = 0, beat = 0, pickN = 0;
   const log = [];
   (async () => {
@@ -45,7 +46,7 @@ function autoplay(game, picks = []) {
         tapAt(r.x + r.width / 2, r.y + r.height / 2);
         await sleep(400); continue;
       }
-      if (w?.regions?.length) {
+      if (w?.regions?.length && (performance.now() - t0) / 1000 >= (o.regionsAfter ?? 0)) {
         const q = w.regions[0], r = game.canvas.getBoundingClientRect();
         tapAt(r.left + (q.x / 180) * r.width, r.top + (q.y / 320) * r.height);
         await sleep(300); continue;
@@ -75,7 +76,7 @@ export const scenarios = {
     const mod = await import(`../missions/${o.file ?? 'beat' + o.n}.js`);
     game.state = { mission: o.n, hearts: o.hearts ?? 2, money: o.money ?? 12, flags: o.flags ?? {}, lead: o.lead ?? 'jase' };
     radio.setContext(game.state.flags);
-    const ap = autoplay(game, o.picks);
+    const ap = autoplay(game, o.picks, o);
     const t0 = performance.now();
     // the finale ends by reloading the page: count reaching "The End" as done
     const theEnd = (async () => { while (!document.querySelector('.theend')) await sleep(250); })();

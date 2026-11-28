@@ -25,6 +25,8 @@ const TESTS = {
   'm4-lucita-skip': { n: 4, lead: 'lucita', picks: [2], expect: { 'flags.skippedDate': 'lucita' } },
   'm5-yes':  { n: 5, picks: [0, 0] },
   'm5-ignore': { n: 5, picks: [2, 0] },
+  'm5-lucita': { n: 5, lead: 'lucita', picks: [], expect: { 'flags.ring': 'got', 'flags.lookout.route': true, money: 2352 } },
+  'm5-lucita-idle': { n: 5, lead: 'lucita', picks: [], regionsAfter: 999, expect: { 'flags.ring': 'unseen', 'flags.lookout.route': false } },
   m6:        { n: 6, picks: [] },
   'm7-lucita': { n: 7, picks: [0, 0], expect: { 'flags.trusted': 'lucita', 'flags.take': 1050000 } },
   'm7-pay':  { n: 7, picks: [1, 1, 1, 1, 1, 1], expect: { 'flags.trusted': 'pay', 'flags.take': 700000 } },

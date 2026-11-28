@@ -140,7 +140,7 @@ async function credits(game, ending) {
   const rows = list => list.map(([k, v]) => row(k, v)).join('');
   const ma = { honest: 'Told the truth', lie: 'Lied ("Yes, Ma.")', smart: 'Got smart', ignored: 'Let it ring', lucita: 'Lucita called her' }[f.ma] ?? '—';
   const dayOne = f.start === 'lucita' ? { ma: 'Lucita, called Ma', jase: 'Lucita, called Jase', none: 'Lucita, no calls' }[f.call] : 'Jase';
-  const ring = { got: 'Recovered', promised: 'Promised (still in the window)', declined: 'Still in the window', ignored: 'Never answered her' }[f.ring] ?? '—';
+  const ring = { got: 'Recovered', promised: 'Promised (still in the window)', declined: 'Still in the window', ignored: 'Never answered her', late: 'Spotted too late', unseen: 'Never spotted' }[f.ring] ?? '—';
   const radioRow = f.drive?.radioOff ? 'Lucita turned it off' : f.drive?.lucitaPicked ? 'Lucita’s pick' : f.drive?.touchedRadio ? 'Yours' : '—';
   const busts = (f.busts ?? 0) + (f.safeBusts ?? 0) + (f.boatBusts ?? 0) + (f.jobBusts ?? 0);
   const e = ui.el('credits', 'credits', `<div class="roll" style="--dur:52s">
