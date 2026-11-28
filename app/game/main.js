@@ -134,6 +134,7 @@ async function title(pad) {
 
 // Missions either of them can lead (the rest are locked to one, like Mission 2 to Jase): who does what
 const LEADS = {
+  2: ['He picks her up.', 'She walks out.'],
   3: ['He drives.', 'She drives.'],
   4: ['He asks her out.', 'She asks him out.'],
   5: ['He cracks the safe.', 'She keeps lookout.'],
@@ -145,7 +146,9 @@ async function pickLead() {
   const [k, name] = MISSION_NAMES[game.state.mission - 1];
   const [j, l] = LEADS[game.state.mission];
   game.setScene(a => { a.R(0, 0, 180, 320, '#0e0f16'); a.sprite(a.JASE, 60, 38); a.sprite(a.LUCITA_CASUAL, 104, 38); });
-  game.ui.choices(`${k}: ${name}`, [['jase', 'Play as Jase', j], ['lucita', 'Play as Lucita', l]], 'Who leads?');
+  const last = game.state.lead;   // marked, so it's easy to stay with one of them all the way through
+  const mark = (who, d) => (who === last ? `${d}  ·  Last time` : d);
+  game.ui.choices(`${k}: ${name}`, [['jase', 'Play as Jase', mark('jase', j)], ['lucita', 'Play as Lucita', mark('lucita', l)]], 'Who leads?');
   game.state.lead = await game.input.pick();
   if (game.state.lead === 'lucita') game.state.flags.lucitaLed = true;   // the ending is told differently
   sfx.play('click');

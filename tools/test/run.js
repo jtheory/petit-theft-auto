@@ -17,6 +17,8 @@ const TESTS = {
   'm1-lucita-jase': { n: 1, file: 'beat1-lucita', picks: [1], expect: { money: 1, 'flags.roofFixed': true, 'flags.porchPainted': false } },
   'm1-lucita-none': { n: 1, file: 'beat1-lucita', picks: [2], expect: { money: 0, 'flags.roofFixed': false, 'flags.porchPainted': true } },
   m2:        { n: 2, picks: [0], flags: M2_FLAGS },
+  'm2-lucita': { n: 2, lead: 'lucita', picks: [], flags: { ...M2_FLAGS, ma: 'lucita' }, expect: { hearts: 3, 'flags.openedDoor': true } },
+  'm2-lucita-idle': { n: 2, lead: 'lucita', picks: [], noSwipe: true, flags: M2_FLAGS, expect: { 'flags.drive.jasePicked': true, 'flags.drive.station': 'seniors' } },
   'm2-after-lucita': { n: 2, picks: [0], flags: { start: 'lucita', call: 'jase', ma: 'lucita', roofFixed: true, grouted: true, porchPainted: false } },
   m3:        { n: 3, picks: [2, 0, 0] },
   m4:        { n: 4, picks: [0], flags: { roofFixed: true } },

@@ -52,7 +52,7 @@ function autoplay(game, picks = [], o = {}) {
         tapAt(r.left + (q.x / 180) * r.width, r.top + (q.y / 320) * r.height);
         await sleep(300); continue;
       }
-      if (w?.move && document.querySelector('.prompt.show .btn')?.textContent === 'SWIPE') {
+      if (w?.move && !o.noSwipe && document.querySelector('.prompt.show .btn')?.textContent === 'SWIPE') {
         fire('pointerdown', 90, 360);
         for (let x = 90; x <= 290; x += 20) { fire('pointermove', x, 360); await sleep(16); }
         fire('pointerup', 290, 360);

@@ -152,6 +152,12 @@ the story is the same (Beat 2 is always Jase's).
 - **The porch:** porch painted → "You remembered." and the first heart. Not painted → "It's still standing." and "Relationship unchanged — She let you. She's thinking about it." Pot present → "Is that a pot?" / "It's load-bearing."
 - **End card:** `Relationship: Level N` with the level name (0 is "It's Been a While").
 
+**As Lucita** ("Who leads?": he picks her up / she walks out):
+- Guard: "Caminito. Try not to come back." The gate buzzes; HOLD to walk out (every step is yours). "You kept your father's car." / "It kept me." He opens her door; HOLD to get in.
+- The drive: Jase drives, you have the radio (SWIPE). He comments once per station ("The sunset one. Good.", "You loved this one.", "Merle kept me company. Three years of Merle.", "...Okay, maybe not this."); the "still playing this song" exchange is the same. Leave it alone and he puts on Smooth Seniors (`Jase changed the station.`). Change away from it and he lets you: "Yeah. Okay. Your pick." (`drive.jasePicked`, credits: "Jase's pick (DJ Merle)").
+- The porch is the same, with HOLD to take his hand. If she called Ma from inside (either lead): "My mother says you called her." / "She said she would never."
+- "Who leads?" marks whoever you picked last ("Last time"), so it's easy to play one of them all the way through.
+
 ## Relationship ladder
 
 Four hearts. Level names appear on end cards.
