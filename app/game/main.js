@@ -144,6 +144,7 @@ async function pickLead() {
   game.setScene(a => { a.R(0, 0, 180, 320, '#0e0f16'); a.sprite(a.JASE, 60, 38); a.sprite(a.LUCITA_CASUAL, 104, 38); });
   game.ui.choices(`${k}: ${name}`, [['jase', 'Play as Jase', j], ['lucita', 'Play as Lucita', l]], 'Who leads?');
   game.state.lead = await game.input.pick();
+  if (game.state.lead === 'lucita') game.state.flags.lucitaLed = true;   // the ending is told differently
   sfx.play('click');
   game.ui.choices(null);
   await game.wait(400);

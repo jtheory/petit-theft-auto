@@ -32,6 +32,8 @@ const TESTS = {
   'm7-pay':  { n: 7, picks: [1, 1, 1, 1, 1, 1], expect: { 'flags.trusted': 'pay', 'flags.take': 700000 } },
   'm7-jump': { n: 7, picks: [2, 2, 2, 2, 2, 2], expect: { 'flags.take': 700000 } },  // the autoplayer is too slow to win the struggle
   m8:        { n: 8, picks: [], flags: { ring: 'got', trusted: 'lucita', take: 1050000 }, money: 1050000 },
+  'm8-lucita': { n: 8, picks: [], hearts: 1, flags: { start: 'lucita', lucitaLed: true, ring: 'got' }, expect: { 'flags.ending': 'Walking Away' } },
+  'm8-lucita-together': { n: 8, picks: [], hearts: 3, flags: { start: 'lucita' }, expect: { 'flags.ending': 'Still Here' } },
   chase:     { scenario: 'chase' },
   continue:  { page: 'continue' },
 };

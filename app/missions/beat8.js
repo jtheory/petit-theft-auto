@@ -4,6 +4,9 @@
 //   Level 4    Ride Home: the causeway at sunset, no dialogue, then the SwampFeed post
 //   Level 3    Still Here: the porch at night. "We can't stay." / "I know." Neither moves.
 //   Level 0-2  Walking Away: she leaves with the same paper bag from release day.
+// If you played any of it as Lucita (f.start / f.lucitaLed), the last word is shared: she says whether they stick
+// together, and he agrees. Walking away, neither of them showed up for the other. Played all as Jase, it's his
+// failure: "I needed you to show up, Jase."
 
 import { sfx } from '../audio/sfx.js';
 import { playLoop } from '../audio/music.js';
@@ -16,6 +19,7 @@ export default async function ending(game, radio) {
   const houseState = () => ({ roof: f.roofFixed ? 1 : 0, porch: f.porchPainted ? 1 : 0, lit: true, boarded: !f.grouted, patched: !!f.grouted });
   const LUCITA_SIT = art.LUCITA_HEAD.concat(['.wwwwww..', 'kwwwwWwk.', 'kwwwwWwk.', 'k.wwww.k.', '..ddddDD.', '..ddddDD.', '......kk.', '......kk.', '......bb.']);
   let ending;
+  const both = f.start === 'lucita' || !!f.lucitaLed;
 
   if (level >= 4) {
     // ---------------- A: Ride Home ----------------
@@ -69,6 +73,10 @@ export default async function ending(game, radio) {
     if (f.skippedDate === 'lucita') await say('JASE', 'We never did see the mangroves.', 'jase');
     else if (f.skippedDate) await say('LUCITA', 'You never take me anywhere.', 'lucita');
     if (f.ring === 'got') await say('LUCITA', "Marisol hasn't taken that ring off.", 'lucita');
+    if (both) {
+      await say('LUCITA', 'Wherever we go, we go together.', 'lucita');
+      await say('JASE', 'Together.', 'jase');
+    }
     await game.wait(5000);
     sfx.play('card');
     await ui.card('Ending  ·  Relationship: Level 3', 'Still Here', 5000, { top: true });
@@ -91,7 +99,12 @@ export default async function ending(game, radio) {
     await game.wait(2000);
     if (f.skippedDate === 'lucita') await say('JASE', 'We never did see the mangroves.', 'jase');
     else if (f.skippedDate) await say('LUCITA', 'You never take me anywhere.', 'lucita');
-    await say('LUCITA', 'I needed you to show up, Jase. Not just for the jobs.', 'lucita');
+    if (both) {
+      await say('LUCITA', "I don't think we should do this anymore, Jase.", 'lucita');
+      await say('JASE', '...Yeah.', 'jase');
+      await say('JASE', "We weren't there for each other. Either of us.", 'jase');
+      await say('LUCITA', 'No. We weren\'t.', 'lucita');
+    } else await say('LUCITA', 'I needed you to show up, Jase. Not just for the jobs.', 'lucita');
     if (f.ring === 'promised' || f.ring === 'got') {   // said without turning around
       game.tween(w, 'lx', 150, 2000, 'linear');
       await game.wait(1200);
