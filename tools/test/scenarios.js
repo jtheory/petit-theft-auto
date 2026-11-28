@@ -70,9 +70,9 @@ function autoplay(game, picks = []) {
 const timeout = (ms, what) => sleep(ms).then(() => { throw new Error(`timed out after ${ms / 1000}s ${what}`); });
 
 export const scenarios = {
-  // Play mission n start to finish. o: { n, picks, flags, hearts, money, expect: { flagPath: value } }
+  // Play mission n start to finish. o: { n, file (default beatN), picks, flags, hearts, money, expect: { flagPath: value } }
   async mission(game, radio, o) {
-    const mod = await import(`../missions/beat${o.n}.js`);
+    const mod = await import(`../missions/${o.file ?? 'beat' + o.n}.js`);
     game.state = { mission: o.n, hearts: o.hearts ?? 2, money: o.money ?? 12, flags: o.flags ?? {} };
     radio.setContext(game.state.flags);
     const ap = autoplay(game, o.picks);

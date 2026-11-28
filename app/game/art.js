@@ -254,6 +254,38 @@ export function makeArt(g) {
     R(0, 266, W, 54, P.road); for (let x = 4; x < W; x += 24) R(x, 292, 12, 2, P.roadL);
     palm(150, 206);
   }
+  // Lucita's cell, her last night inside. o: { photo, letters, crossed, night } (photo/letters: still out)
+  const CELL = { photo: [32, 103], cal: [61, 104], letters: [130, 192] };   // hotspot centres
+  function cell(o = {}) {
+    R(0, 0, W, 222, '#a8a294');                                                      // cinderblock
+    for (let y = 0; y < 222; y += 12) {
+      R(0, y, W, 1, '#948e80');
+      for (let x = (y / 12) % 2 ? 12 : 0; x < W; x += 24) R(x, y, 1, 12, '#948e80');
+    }
+    R(84, 38, 30, 26, '#7a766c'); R(86, 40, 26, 22, o.night ? '#1b2040' : '#f0a070');   // window
+    if (o.night) R(102, 44, 4, 4, '#f4f1ea');                                        // moon
+    for (let x = 88; x < 112; x += 5) R(x, 40, 2, 22, '#4a4c52');
+    R(0, 222, W, 98, '#77736a'); R(0, 222, W, 2, '#5e5a52');                         // floor
+    R(10, 204, 22, 20, '#aab2b8'); R(12, 200, 18, 6, '#c8d0d6'); R(18, 196, 6, 4, '#8a9298');   // steel sink-toilet
+    R(116, 130, 3, 96, '#5a5f66'); R(172, 130, 3, 96, '#5a5f66');                   // bunk
+    R(116, 140, 59, 6, '#c8c4b8'); R(116, 146, 59, 3, '#5a5f66');
+    R(116, 196, 59, 8, '#c8c4b8'); R(116, 204, 59, 3, '#5a5f66'); R(158, 191, 14, 5, '#eeeae0');
+    sprite(BAG, 146, 178);
+    if (o.photo) {                                                                   // the blue porch, years ago
+      R(24, 96, 16, 14, '#f4f1ea'); R(26, 98, 12, 8, '#9fd0ee'); R(28, 101, 8, 5, P.wall);
+      R(27, 100, 10, 1, P.roof); R(28, 105, 8, 1, P.blue); R(30, 95, 4, 2, '#e8e0a0');
+    }
+    R(50, 92, 22, 24, '#f4f1ea'); R(50, 92, 22, 5, '#c94e69');                     // calendar
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 5; c++) {
+      const last = r === 3 && c === 4;
+      R(52 + c * 4, 99 + r * 4, 3, 3, last && !o.crossed ? '#bbb' : '#c94e69');
+    }
+    if (o.letters) [[120, 192], [126, 191], [133, 193], [139, 191]].forEach(([x, y]) => { R(x, y, 6, 4, '#f4f1ea'); R(x + 1, y + 1, 4, 1, '#9aa'); });
+    if (o.night) {
+      g.fillStyle = 'rgba(10,14,40,.5)'; g.fillRect(0, 0, W, H);
+      for (let i = 0; i < 160; i += 2) { const hw = 13 + i * 0.25; g.fillStyle = 'rgba(200,215,255,.10)'; g.fillRect(Math.round(99 - hw + i * 0.15), 62 + i, Math.round(hw * 2), 2); }   // moonlight
+    }
+  }
   // overseas highway: causeway over shallow teal water
   // scroll: world pixels travelled (moves the road, rail and pilings; the far key drifts slowly)
   function causeway(scroll = 0, sunY = 120) {
@@ -611,5 +643,5 @@ export function makeArt(g) {
   }
 
   const SIT_Y = 176;   // a JASE_SIT / LUCITA_SIT drawn at this y sits on the porch's top step
-  return { g, R, SIT_Y, waterTop, speedboatTop, policeBoatTop, searchCircle, headlightCone, heliTop, channel, lagoon, dock, rain, pot, sedan, cone, gator, chaseStreet, roadArrow, carWash, JASE_MASK, TINA_MASK, BAG, CLERK, FONT, JASE, JASE_SIT, LUCITA_CASUAL, LUCITA_HEAD, LUCITA_JUMP, LUCITA_MASK, P, PAL, RUDY, RUDY_MASK, TINA, alley, bankExterior, blueprintRoom, causeway, convertible, counter, daySky, duffel, ground, hotspot, house, kayak, manatee, marina, masked, nightSky, nightWater, palm, palmSmall, pawnRoom, windowCase, pistol, pixelHeart, policeCar, prison, recolor, sirenGlow, sky, sparks, speedboat, sprite, storeExterior, storeInterior, text, textW, vault };
+  return { g, R, SIT_Y, CELL, cell, waterTop, speedboatTop, policeBoatTop, searchCircle, headlightCone, heliTop, channel, lagoon, dock, rain, pot, sedan, cone, gator, chaseStreet, roadArrow, carWash, JASE_MASK, TINA_MASK, BAG, CLERK, FONT, JASE, JASE_SIT, LUCITA_CASUAL, LUCITA_HEAD, LUCITA_JUMP, LUCITA_MASK, P, PAL, RUDY, RUDY_MASK, TINA, alley, bankExterior, blueprintRoom, causeway, convertible, counter, daySky, duffel, ground, hotspot, house, kayak, manatee, marina, masked, nightSky, nightWater, palm, palmSmall, pawnRoom, windowCase, pistol, pixelHeart, policeCar, prison, recolor, sirenGlow, sky, sparks, speedboat, sprite, storeExterior, storeInterior, text, textW, vault };
 }

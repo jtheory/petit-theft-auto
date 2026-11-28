@@ -13,7 +13,11 @@ const M2_FLAGS = { roofFixed: true, porchPainted: true, grouted: true, ma: 'hone
 // name → what to run. Mission tests: picks = which choice to tap each time one comes up (0 = first).
 const TESTS = {
   m1:        { n: 1, picks: [1, 0, 0] },
+  'm1-lucita-ma':   { n: 1, file: 'beat1-lucita', picks: [0], expect: { money: 2, 'flags.roofFixed': true, 'flags.porchPainted': true, 'flags.ma': 'lucita' } },
+  'm1-lucita-jase': { n: 1, file: 'beat1-lucita', picks: [1], expect: { money: 1, 'flags.roofFixed': true, 'flags.porchPainted': false } },
+  'm1-lucita-none': { n: 1, file: 'beat1-lucita', picks: [2], expect: { money: 0, 'flags.roofFixed': false, 'flags.porchPainted': true } },
   m2:        { n: 2, picks: [0], flags: M2_FLAGS },
+  'm2-after-lucita': { n: 2, picks: [0], flags: { start: 'lucita', call: 'jase', ma: 'lucita', roofFixed: true, grouted: true, porchPainted: false } },
   m3:        { n: 3, picks: [2, 0, 0] },
   m4:        { n: 4, picks: [0], flags: { roofFixed: true } },
   'm5-yes':  { n: 5, picks: [0, 0] },

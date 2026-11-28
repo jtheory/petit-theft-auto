@@ -5,6 +5,7 @@ import { Radio } from '../audio/radio.js';
 import { playLoop } from '../audio/music.js';
 import stations from '../audio/stations.js';
 import beat1 from '../missions/beat1.js';
+import beat1Lucita from '../missions/beat1-lucita.js';
 import beat2 from '../missions/beat2.js';
 import beat3 from '../missions/beat3.js';
 import beat4 from '../missions/beat4.js';
@@ -24,13 +25,16 @@ const TIPS = [
   'TIP: Answer your mother.',
 ];
 
-const MISSIONS = [beat1, beat2, beat3, beat4, beat5, beat6, beat7, beat8];
+// Mission 1 depends on who you started as
+const MISSIONS = [(g, r) => (g.state.lead === 'lucita' ? beat1Lucita : beat1)(g, r), beat2, beat3, beat4, beat5, beat6, beat7, beat8];
 // How each one is labelled in the game (the date is unnumbered, so the in-game numbers lag behind after it)
 const MISSION_NAMES = [['Mission 1', 'Where the Heart Is'], ['Mission 2', 'Coming Home'], ['Mission 3', 'Late Night Special'],
   ['Date', 'Low Tide'], ['Mission 4', 'Cash for Gold'], ['Mission 5', 'In Deep Water'], ['Mission 6', 'The Job'], ['Finale', 'The Ending']];
 
-// Dev shortcuts: ?mission=2 jumps to a mission (with Mission 1's flags as given), ?skip skips the intro screens.
+// Dev shortcuts: ?mission=2 jumps to a mission (with Mission 1's flags as given), ?skip skips the intro screens,
+// ?lead=lucita starts as Lucita.
 const params = new URLSearchParams(location.search);
+if (params.has('lead')) game.state.lead = params.get('lead');
 if (params.has('mission')) {
   game.state.mission = Number(params.get('mission')) || 1;
   game.state.flags = { roofFixed: false, grouted: true, porchPainted: true, ma: 'ignored', ...game.state.flags };
@@ -110,6 +114,18 @@ async function title(pad) {
     sfx.play('click');
     ui.choices(null);
     if (c === 'new') game.reset();
+  }
+  // A new game: who do you start as?
+  if (st.mission === 1 && !params.has('mission') && !params.has('lead')) {
+    ui.hide('title');
+    ui.choices('Who do you start as?', [
+      ['jase', 'Jase', 'Three years waiting. Fix up the house before she gets out.'],
+      ['lucita', 'Lucita', 'Her last day inside. Get ready to go home.'],
+    ], 'Later on, some missions let you choose who leads.');
+    game.state.lead = await game.input.pick();
+    sfx.play('click');
+    ui.choices(null);
+    game.save();
   }
   theme.stop(2);
   ui.hide('title');

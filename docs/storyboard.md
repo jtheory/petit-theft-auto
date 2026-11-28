@@ -84,6 +84,24 @@ Mission 1 can't be failed, but it can be done badly. Results are saved as flags 
 
 ---
 
+## Beat 1 (Lucita): Time Served
+
+A new game asks who you start as. Starting as Lucita swaps Beat 1 for her last evening inside; from Beat 2 on
+the story is the same (Beat 2 is always Jase's).
+
+**As built** (`app/missions/beat1-lucita.js`):
+- *Cold open:* `Port Mangrove Correctional. 1,094 days. One to go.` Card **Time Served**.
+- Guard (Earl, offscreen): "Caminito. Lights out at ten. Pack your stuff." / Lucita: "It's one bag, Earl." HUD shows her commissary, $11.
+- **Pack up** (any order, same verbs as Jase's repairs): HOLD to peel the photo off the wall (the porch, back when it was blue: "The porch. Before it went gray."), RAPID TAP to stack his letters (`156 from Jase. 40 mention grout.`), SWIPE to cross off the last day.
+- **The phone** ("Phone's free, Caminito. Five minutes."). What she does decides the house tomorrow; Jase's half happens offscreen on his $12:
+  - *Call his mother:* Ma is thrilled ("Are they feeding you in there?"), reports he's thin, and has her send him $10 "for food" (HOLD; commissary $11 → $1). "I'll talk to him about that house." / "Don't tell him I called." / "I would never." → all three repairs, Jase has $2. In Beat 2 Ma texts him: "LUCITA CALLED ME!! she sent u $10. buy a vegetable". Credits: Ma, "Lucita called her".
+  - *Call Jase:* he's caught off guard; she lists the roof and the grout; he cuts her off ("I got it. Roof. Grout. I got it." / "...I gotta go."). He does exactly that and leaves the porch gray. In Beat 2: "It's still standing." / "Roof and grout. Like you said." / "...Yeah. Like I said."
+  - *Walk past it:* "No calls?" / "He knows when." He does what $12 buys: porch and grout. The roof still leaks (the pot in Beat 2), but the porch is blue.
+- Night: moonlight through the bars, one inner line by call, then "Three years. I wonder if the porch is still gray."
+- `MISSION PASSED — Time Served` / `Bag packed`. Credits get a "Day one" row.
+
+---
+
 ## Beat 2: Coming Home (draft 1)
 
 ![Beat 2 storyboard frames](storyboard/beat2-sheet.png)

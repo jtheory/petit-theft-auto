@@ -80,6 +80,10 @@ export default async function comingHome(game, radio) {
     ui.phone(null);
     ui.dim(false);
     await game.wait(400);
+  } else if (f.ma === 'lucita') {   // Lucita called her from inside (Mission 1 as Lucita)
+    sfx.play('textPing');
+    ui.toast('Ma', 'LUCITA CALLED ME!! she sent u $10. buy a vegetable', '#9be37a', 2800);
+    await game.wait(2800);
   } else if (f.ma === 'honest') {
     sfx.play('textPing');
     ui.toast('Ma', 'did u buy a vegetable', '#9be37a');
@@ -270,6 +274,10 @@ export default async function comingHome(game, radio) {
     await say('LUCITA', 'Jase. You remembered.', 'lucita');
   } else {
     await say('LUCITA', "...It's still standing.", 'lucita');
+    if (f.call === 'jase') {   // she called to check on the roof and the grout; he did exactly that
+      await say('JASE', 'Roof and grout. Like you said.', 'jase');
+      await say('LUCITA', '...Yeah. Like I said.', 'lucita');
+    }
   }
   if (!f.roofFixed) {
     await say('LUCITA', 'Is that a pot?', 'lucita');

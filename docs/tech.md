@@ -28,6 +28,7 @@ Other pages: `/radio.html` (radio prototype), `/sfx.html` (sound board).
 | `app/game/say.js` | Dialogue: subtitles revealed in step with babble voices; character voices; `makeChatter` for lines said while the player is busy |
 | `app/game/main.js` | Boot: phone gate, fake shader compile, title, mission runner |
 | `app/missions/beat1.js` … `beat8.js` | One mission each, as a readable async script (the car chase in `beat3.js` is reused by The Job) |
+| `app/missions/beat1-lucita.js` | Mission 1 when you start as Lucita (`state.lead`, picked on a new game; `?lead=lucita` to skip the pick) |
 | `tools/test/` | Autoplay tests (see below) |
 | `app/audio/core.js` | One AudioContext; music / voice / sfx buses |
 | `app/audio/synth.js`, `babble.js`, `radio.js`, `stations.js` | Radio (see docs/radio/README.md) |

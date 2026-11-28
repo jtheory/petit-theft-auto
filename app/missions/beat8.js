@@ -136,7 +136,8 @@ async function credits(game, ending) {
   const theme = await playLoop('theme', { vol: 0.7, fadeIn: 2 });
   const row = (k, v) => `<div class="cr"><span>${k}</span>${v}</div>`;
   const rows = list => list.map(([k, v]) => row(k, v)).join('');
-  const ma = { honest: 'Told the truth', lie: 'Lied ("Yes, Ma.")', smart: 'Got smart', ignored: 'Let it ring' }[f.ma] ?? '—';
+  const ma = { honest: 'Told the truth', lie: 'Lied ("Yes, Ma.")', smart: 'Got smart', ignored: 'Let it ring', lucita: 'Lucita called her' }[f.ma] ?? '—';
+  const dayOne = f.start === 'lucita' ? { ma: 'Lucita, called Ma', jase: 'Lucita, called Jase', none: 'Lucita, no calls' }[f.call] : 'Jase';
   const ring = { got: 'Recovered', promised: 'Promised (still in the window)', declined: 'Still in the window', ignored: 'Never answered her' }[f.ring] ?? '—';
   const radioRow = f.drive?.radioOff ? 'Lucita turned it off' : f.drive?.lucitaPicked ? 'Lucita’s pick' : f.drive?.touchedRadio ? 'Yours' : '—';
   const busts = (f.busts ?? 0) + (f.safeBusts ?? 0) + (f.boatBusts ?? 0) + (f.jobBusts ?? 0);
@@ -150,7 +151,7 @@ async function credits(game, ending) {
     <div class="cr-h">Hosting</div>
     ${row('Hosted by', '<a href="https://www.netlify.com" target="_blank" rel="noopener">Netlify</a>')}${row('Thank you', 'Netlify, for the free swamp')}
     <div class="cr-h">Your story</div>
-    ${row('Home restoration', `${f.restoration ?? 0}%`)}${row('Ma', ma)}${row('The radio', radioRow)}${row('Jerky', f.jerky ? f.jerky[0].toUpperCase() + f.jerky.slice(1) : '—')}
+    ${row('Day one', dayOne)}${row('Home restoration', `${f.restoration ?? 0}%`)}${row('Ma', ma)}${row('The radio', radioRow)}${row('Jerky', f.jerky ? f.jerky[0].toUpperCase() + f.jerky.slice(1) : '—')}
     ${row('The date', f.skippedDate ? 'Skipped' : f.date?.manatee ? 'Manatee (1 of 1)' : 'Mangroves, no manatee')}
     ${row('Marisol’s ring', ring)}${row('Rudy', { lucita: 'Lucita talked him down', pay: 'Let him take half', jumped: 'Took his gun', jumpFailed: 'Jumped him (it went poorly)' }[f.trusted] ?? '—')}
     ${row('Times busted', String(busts))}${row('Final take', `$${(f.take ?? 0).toLocaleString('en-US')}`)}

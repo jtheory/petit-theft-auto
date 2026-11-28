@@ -9,6 +9,8 @@ export const VOICES = {
   jase:     { wave: 'pulse25',  pitch: 150, range: 0.30, rate: 0.055, blip: 0.055, vol: 0.09 },
   jaseInner:{ wave: 'triangle', pitch: 140, range: 0.20, rate: 0.068, blip: 0.08,  vol: 0.16 },
   lucita:   { wave: 'pulse50',  pitch: 215, range: 0.25, rate: 0.050, blip: 0.05,  vol: 0.08 },
+  lucitaInner:{ wave: 'triangle', pitch: 205, range: 0.18, rate: 0.064, blip: 0.08, vol: 0.16 },
+  guard:    { wave: 'pulse12',  pitch: 100, range: 0.12, rate: 0.070, blip: 0.07,  vol: 0.09 },
   ma:       { wave: 'triangle', pitch: 265, range: 0.45, rate: 0.058, blip: 0.06,  vol: 0.2 },
   benny:    { wave: 'pulse12',  pitch: 240, range: 0.50, rate: 0.048, blip: 0.045, vol: 0.08 },
   rudy:     { wave: 'pulse12',  pitch: 115, range: 0.40, rate: 0.058, blip: 0.06,  vol: 0.1 },
