@@ -86,8 +86,8 @@ Mission 1 can't be failed, but it can be done badly. Results are saved as flags 
 
 ## Beat 1 (Lucita): Time Served
 
-**Who you play:** every mission but the finale has a version for each of them. A new game asks "Play as" (Jase /
-Lucita, no descriptions); after that you keep playing whoever you played last. Each mission's title card has a "Switch to Lucita" / "Switch to Jase" button that
+**Who you play:** every mission but the finale has a version for each of them. A new game zooms in on the two of them in the car on the causeway and
+types "Play as Lucita" by her face (lower left) and "Play as Jase" by his (higher right); tap a name; after that you keep playing whoever you played last. Each mission's title card has a "Switch to Lucita" / "Switch to Jase" button that
 restarts the mission as the other one (nothing about the mission is spoiled; there's no separate pick screen).
 
 **As built** (`app/missions/beat1-lucita.js`):

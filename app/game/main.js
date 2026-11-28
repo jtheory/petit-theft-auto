@@ -121,6 +121,47 @@ async function shaders() {
 // (picked on a new game); the mission's title card has a "Switch to …" button that restarts it as the other.
 const BOTH = 7;   // missions 1..7
 
+// "Play as": the camera pushes in on the two of them in the car, and each name types itself out by their face.
+// Lucita (passenger, left) a little lower, Jase (driving, right) a little higher, so neither one comes first.
+async function choosePlayer() {
+  const ui = game.ui;
+  const CAR = { x: 46, y: 258 }, FOCUS = { x: 86, y: 238 }, ZOOM = 3;
+  const cam = { k: 0 }, chosen = { who: null };
+  let scroll = 0;
+  ui.dim(true, 1);
+  await game.wait(350);
+  game.setScene((a, t, dt) => {
+    scroll += dt * 60;   // the road keeps going under them
+    const s = 1 + (ZOOM - 1) * cam.k, fx = 90 + (FOCUS.x - 90) * cam.k, fy = 160 + (FOCUS.y - 160) * cam.k;
+    a.g.save();
+    a.g.translate(90, 160); a.g.scale(s, s); a.g.translate(-fx, -fy);
+    a.causeway(scroll, 150);
+    a.convertible(CAR.x, CAR.y + (Math.floor(t * 8) % 2), true);
+    a.g.restore();
+  });
+  ui.dim(false);
+  await game.wait(300);
+  await game.tween(cam, 'k', 1, 1600, 'inOut');
+  // type the names out
+  const type = async (id, cls, name) => {
+    for (let i = 0; i <= name.length; i++) {
+      ui.el(id, `pickname ${cls}`, `<div data-choice="${name.toLowerCase()}"><small>Play as</small>${name.slice(0, i)}${i < name.length ? '<i class="caret"></i>' : ''}</div>`);
+      await game.wait(i ? 90 : 250);
+    }
+  };
+  await type('pickL', 'l', 'Lucita');
+  await type('pickJ', 'j', 'Jase');
+  ui.el('pickHint', 'pickhint', 'You can switch at the start of any mission.');
+  const who = await game.input.pick();
+  sfx.play('click');
+  ui.el(who === 'lucita' ? 'pickJ' : 'pickL', `pickname ${who === 'lucita' ? 'j' : 'l'} off`, '');
+  ui.hide('pickHint');
+  await game.wait(700);
+  ui.hide('pickL'); ui.hide('pickJ');
+  await game.tween(cam, 'k', 0.6, 700, 'inOut');
+  return who;
+}
+
 async function title(pad) {
   const ui = game.ui;
   pad?.stop(0.3);
@@ -153,11 +194,7 @@ async function title(pad) {
   // A new game: who first? (Each mission's title card can switch later.)
   if (game.state.mission === 1 && !params.has('mission') && !params.has('lead')) {
     ui.hide('title');
-    game.setScene(a => { a.causeway(); a.sprite(a.JASE, 60, 38); a.sprite(a.LUCITA_CASUAL, 104, 38); });
-    ui.choices('Play as', [['jase', 'Jase'], ['lucita', 'Lucita']], 'You can switch at the start of any mission.');
-    game.state.lead = await game.input.pick();
-    sfx.play('click');
-    ui.choices(null);
+    game.state.lead = await choosePlayer();
     game.save();
   }
   theme.stop(2);

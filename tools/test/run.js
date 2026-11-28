@@ -74,7 +74,7 @@ async function continueTest(browser, base) {
     await p.waitForSelector('[data-choice="continue"]', { timeout: 8000 });
     await p.click(`[data-choice="${pick}"]`);
     await p.waitForTimeout(2500);
-    if (pick === 'new') { await p.click('[data-choice="jase"]'); await p.waitForTimeout(600); }
+    if (pick === 'new') { await p.waitForSelector('.pickhint.show', { timeout: 10000 }); await p.click('[data-choice="jase"]'); await p.waitForTimeout(600); }
     out.push([pick, await p.evaluate(() => game.state.mission)]);
     await p.close();
   }
@@ -86,10 +86,10 @@ async function continueTest(browser, base) {
   await p.goto(base + '/index.html?desktop');
   const tap = async ms => { await p.waitForTimeout(ms); await p.mouse.click(180, 320); };
   await tap(800); await tap(1400); await tap(5000);
-  await p.waitForSelector('[data-choice="lucita"]', { timeout: 8000 });
+  await p.waitForSelector('.pickhint.show', { timeout: 10000 });
   const offeredContinue = !!(await p.$('[data-choice="continue"]'));
   await p.click('[data-choice="lucita"]');
-  await p.waitForTimeout(2500);
+  await p.waitForTimeout(3000);
   const after = await p.evaluate(() => ({ mission: game.state.mission, lead: game.state.lead, money: game.state.money }));
   await p.close();
   const ok = cont === 3 && fresh === 1 && !offeredContinue && after.mission === 1 && after.lead === 'lucita';
