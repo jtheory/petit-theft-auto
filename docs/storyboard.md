@@ -93,12 +93,12 @@ restarts the mission as the other one (nothing about the mission is spoiled; the
 **As built** (`app/missions/beat1-lucita.js`):
 - *Cold open:* `Port Mangrove Correctional. 1,094 days. One to go.` Card **Time Served**.
 - Guard (Earl, offscreen): "Caminito. Lights out at ten. Pack your stuff." / Lucita: "It's one bag, Earl." HUD shows her commissary, $11.
-- **Pack up** (any order, same verbs as Jase's repairs): HOLD to peel the photo off the wall (the porch, back when it was blue: "The porch. Before it went gray."), RAPID TAP to stack his letters (`Every one he sent.`), SWIPE to cross off the last day.
+- **Pack up** (any order, same verbs as Jase's repairs): HOLD to peel the photo off the wall (the porch, back when it was blue: "The porch. Before it went gray."), RAPID TAP to stack the letters ("A lot of these are from Jase."), SWIPE to cross off the last day.
 - **The phone** ("Phone's free, Caminito. Five minutes."). What she does decides the house tomorrow; Jase's half happens offscreen on his $12:
-  - *Call his mother:* Ma is thrilled ("Are they feeding you in there?"), reports he's thin, and Lucita offers to send him ten dollars for food. Ma takes over: "Oh, baby. He won't take it from you. Too proud. He takes it from me." / "I'll send it. And that house. Don't you worry. I'll talk to him about that house." / "Don't tell him I called." / "I would never." The phone reads "Jase's Ma". → all three repairs, Jase has $2. In Beat 2 Ma texts him: "LUCITA CALLED ME!! sent u $10. buy a vegetable". Credits: Ma, "Lucita called her".
-  - *Call Jase:* he's caught off guard; she lists the roof and the grout; he cuts her off ("I got it. Roof. Grout. I got it." / "...I gotta go."). He does exactly that and leaves the porch gray. In Beat 2: "It's still standing." / "Roof and grout. Like you said." / "...Yeah. Like I said."
+  - *Call his mother:* Ma is thrilled ("Are they feeding you in there?"), reports he's thin, and Lucita offers to send him ten dollars. Ma takes over: "I'll send it. And that house. Don't you worry. I'll talk to him about that house." / "Don't tell him I called." / "I would never." The phone reads "Jase's Ma". → all three repairs, Jase has $2. In Beat 2 Ma texts him: "LUCITA CALLED ME!! sent u $10. buy a vegetable". Credits: Ma, "Lucita called her".
+  - *Call Jase:* "Lucita! Tomorrow. I'll be there." She asks if the house is ready and starts listing the roof and the bathroom; he cuts her off ("I got it." / "...I gotta go."). He does exactly that and leaves the porch gray. In Beat 2: "It's still standing." / "Roof and grout. Like you said." / "...Yeah. Like I said."
   - *Walk past it:* "No calls?" / "He knows when." He does what $12 buys: porch and grout. The roof still leaks (the pot in Beat 2), but the porch is blue.
-- Night: moonlight through the bars, one inner line by call, then "Three years. I wonder if the porch is still gray."
+- Night: moonlight through the bars, one inner line ("He was trying. I know he was trying." after calling Jase, otherwise "One more night.").
 - `MISSION PASSED — Time Served` / `Bag packed`. Credits get a "Day one" row.
 
 ---

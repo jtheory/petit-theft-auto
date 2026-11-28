@@ -77,13 +77,12 @@ export default async function timeServed(game, radio) {
       s.spots = [];
       await inner('The porch. Before it went gray.');
     } else if (key === 'letters') {
-      const fill = ui.prompt('RAPID TAP', 'Stack his letters');
+      const fill = ui.prompt('RAPID TAP', 'Stack the letters');
       await input.taps(8, p => { fill(p); sfx.play('click'); });
       ui.prompt(null);
       s.letters = false;
       s.spots = [];
-      sfx.play('toast');
-      ui.toast('Letters packed', 'Every one he sent.', '#ff8fb1', 2600);
+      await inner('A lot of these are from Jase.');
     } else {
       const fill = ui.prompt('SWIPE', 'Cross off the last day');
       await input.swipe(p => fill(p));
@@ -122,8 +121,7 @@ export default async function timeServed(game, radio) {
     await say('MA', 'Lucita! Baby! Are they feeding you in there?', 'ma');
     await say('LUCITA', "I'm out tomorrow. How is he? Really.", 'lucita');
     await say('MA', "Thin. He sounds thin on the phone. He says he's eating. He's not eating.", 'ma');
-    await say('LUCITA', 'I could send him ten dollars. For food.', 'lucita');
-    await say('MA', "Oh, baby. He won't take it from you. Too proud. He takes it from me.", 'ma');
+    await say('LUCITA', 'I could send him ten dollars.', 'lucita');
     await say('MA', "I'll send it. And that house. Don't you worry. I'll talk to him about that house.", 'ma');
     await say('LUCITA', "Don't tell him I called.", 'lucita');
     await say('MA', 'I would never.', 'ma');
@@ -136,13 +134,11 @@ export default async function timeServed(game, radio) {
     sfx.play('ring'); await game.wait(1600);
     sfx.play('click');
     ui.phone('Jase', '00:01');
-    await say('JASE', "Lucita? Is it— it's not tomorrow, is it?", 'jase');
-    await say('LUCITA', 'Tomorrow. Is the house ready?', 'lucita');
+    await say('JASE', "Lucita! Tomorrow. I'll be there.", 'jase');
+    await say('LUCITA', 'Is the house ready?', 'lucita');
     await say('JASE', "It's... getting there.", 'jase');
-    await say('LUCITA', 'The roof, Jase. And the bathroom. You said you’d do the grout.', 'lucita');
-    await say('JASE', "I'm doing the grout.", 'jase');
-    await say('LUCITA', 'And the—', 'lucita', { hold: 300 });
-    await say('JASE', 'I got it. Roof. Grout. I got it.', 'jase');
+    await say('LUCITA', 'The roof, Jase. And the bathroom. You said you’d do the—', 'lucita', { hold: 200 });
+    await say('JASE', 'I got it.', 'jase');
     await say('JASE', '...I gotta go.', 'jase');
     sfx.play('click');
     ui.phone(null);
@@ -166,7 +162,6 @@ export default async function timeServed(game, radio) {
   await game.wait(1200);
   if (f.call === 'jase') await inner("He was trying. I know he was trying.");
   else await inner('One more night.');
-  await inner('Three years. I wonder if the porch is still gray.');
   await game.wait(600);
 
   // --- Mission passed ---

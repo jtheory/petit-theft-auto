@@ -1,28 +1,24 @@
 # Petit Theft Auto
 
-A tiny, mobile-only parody crime game, playable as a PWA (installable web app).
+A tiny crime epic for your phone: an outlaw couple, a swamp state, NES-sized pixels and blockbuster-sized words.
+Eight missions, three endings, playable as either of them.
 
-**The pitch:** a full-scale, emotionally serious crime epic about an outlaw couple in a sunny swamp state, where every system is shrunk to its smallest form and everything is rendered in ultra-simple NES-style pixels. The text, dialogue and UI believe this is a prestige blockbuster. The screen shows three rectangles.
+**Play:** https://petittheftauto.netlify.app (Add to Home Screen to install it as an app).
 
-Status: playable start to finish. Eight missions (one optional), three endings, credits; radio, music and sound effects all generated in code.
+**Run locally:** `python3 -m http.server -d app 8000`, then open http://localhost:8000. More in [docs/tech.md](docs/tech.md).
 
-**Play it:** https://petittheftauto.netlify.app (on your phone, then Add to Home Screen to install).
+## Tone
 
-**Play locally:** `python3 -m http.server -d app 8000`, then open http://localhost:8000 (phone or desktop). See [docs/tech.md](docs/tech.md).
-
-## Tone rules
-
-- **Deadpan.** The writing never acknowledges the graphics. Nobody winks.
-- **Full-fidelity words, minimum-fidelity pictures.** Dialogue, prompts, toasts and radio read like a $2B game.
-- **Every system exists, at doll-house scale:** wanted level, relationship meter, radio, phone, map.
-- **Original everything.** Satirize themes and genres; never copy another game's names, characters, art or logos. No real brands or real people.
+- Deadpan. The writing never acknowledges the graphics.
+- Every system a big crime game has, at doll-house scale.
+- Original. No real brands or people, and nothing copied from other games.
 
 ## Docs
 
-- [Storyboard](docs/storyboard.md): beats, panel-by-panel scenes and frames
-- [Characters](docs/characters.md): Lucita, Jase, the car
-- [Radio](docs/radio/README.md): stations, ad scripts, audio tools and tech
-- [Tech](docs/tech.md): how the game is built, run and deployed
+- [Storyboard](docs/storyboard.md)
+- [Characters](docs/characters.md)
+- [Radio](docs/radio/README.md)
+- [Tech](docs/tech.md)
 
 ## License
 
