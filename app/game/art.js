@@ -204,10 +204,11 @@ export function makeArt(g) {
 
 
   // red convertible, top down, sun-faded, one primer-gray door. (x, y) = left end, wheel bottom.
-  function convertible(x, y, riders = false) {   // riders: true = both, 'driver' = just Jase, 'lucita' = her, driving
+  function convertible(x, y, riders = false) {   // riders: true = both, 'driver' = just Jase, 'lucita' = her, driving, 'swap' = both, her driving
     const red = '#c9443f', redD = '#9a2f2c', redL = '#e8716a', chrome = '#d9dde2';
-    if (riders === 'lucita') sprite(LUCITA_CASUAL.slice(0, 9), x + 42, y - 38);
-    else if (riders) {
+    if (riders === 'lucita' || riders === 'swap') sprite(LUCITA_CASUAL.slice(0, 9), x + 42, y - 38);
+    if (riders === 'swap') sprite(JASE.slice(0, 9), x + 22, y - 38);
+    else if (riders && riders !== 'lucita') {
       if (riders !== 'driver') sprite(LUCITA_CASUAL.slice(0, 9), x + 22, y - 38);   // passenger, head and shoulders
       sprite(JASE.slice(0, 9), x + 42, y - 38);            // driver
     }

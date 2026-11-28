@@ -82,7 +82,7 @@ export default async function timeServed(game, radio) {
       s.letters = false;
       s.spots = [];
       sfx.play('toast');
-      ui.toast('Letters packed', '156 from Jase. 40 mention grout.', '#ff8fb1', 2600);
+      ui.toast('Letters packed', 'Every one he sent.', '#ff8fb1', 2600);
     } else {
       const fill = ui.prompt('SWIPE', 'Cross off the last day');
       await input.swipe(p => fill(p));

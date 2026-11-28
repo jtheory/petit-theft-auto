@@ -1,5 +1,5 @@
 // Autoplay tests: each one plays part of the game in headless Chromium and checks where it ends up.
-//   node tools/test/run.js            run everything (a few minutes; tests run 3 at a time)
+//   node tools/test/run.js            run everything (about 12 minutes; tests run 3 at a time)
 //   node tools/test/run.js m5 chase   run tests whose name starts with any of these
 // Needs Playwright (npm i -g playwright, then npx playwright install chromium). Serves app/ itself on a free port.
 // Screenshots of failures land in tools/test/out/.
@@ -20,6 +20,7 @@ const TESTS = {
   'm2-after-lucita': { n: 2, picks: [0], flags: { start: 'lucita', call: 'jase', ma: 'lucita', roofFixed: true, grouted: true, porchPainted: false } },
   m3:        { n: 3, picks: [2, 0, 0] },
   m4:        { n: 4, picks: [0], flags: { roofFixed: true } },
+  'm3-lucita': { n: 3, lead: 'lucita', picks: [1, 1], expect: { 'flags.approach': 'quiet', 'flags.jerky': 'original' } },
   'm4-lucita': { n: 4, lead: 'lucita', picks: [0], flags: { roofFixed: true }, expect: { 'flags.date.lead': 'lucita', 'flags.date.asked': 'kayak' } },
   'm4-lucita-brunch': { n: 4, lead: 'lucita', picks: [1], expect: { 'flags.date.asked': 'brunch' } },
   'm4-lucita-skip': { n: 4, lead: 'lucita', picks: [2], expect: { 'flags.skippedDate': 'lucita' } },
@@ -28,6 +29,10 @@ const TESTS = {
   'm5-lucita': { n: 5, lead: 'lucita', picks: [], expect: { 'flags.ring': 'got', 'flags.lookout.route': true, money: 2352 } },
   'm5-lucita-idle': { n: 5, lead: 'lucita', picks: [], regionsAfter: 999, expect: { 'flags.ring': 'unseen', 'flags.lookout.route': false } },
   m6:        { n: 6, picks: [] },
+  'm6-lucita': { n: 6, lead: 'lucita', picks: [] },
+  'm7-L-talk': { n: 7, lead: 'lucita', picks: [0, 0, 0, 1, 2], expect: { 'flags.trusted': 'lucita', 'flags.take': 1050000, hearts: 3 } },
+  'm7-L-talkfail': { n: 7, lead: 'lucita', picks: [0, 0, 1, 0, 0], expect: { 'flags.trusted': 'talkFailed', 'flags.take': 700000, hearts: 2 } },
+  'm7-L-pay': { n: 7, lead: 'lucita', picks: [1, 1], expect: { 'flags.trusted': 'pay', 'flags.take': 700000 } },
   'm7-lucita': { n: 7, picks: [0, 0], expect: { 'flags.trusted': 'lucita', 'flags.take': 1050000 } },
   'm7-pay':  { n: 7, picks: [1, 1, 1, 1, 1, 1], expect: { 'flags.trusted': 'pay', 'flags.take': 700000 } },
   'm7-jump': { n: 7, picks: [2, 2, 2, 2, 2, 2], expect: { 'flags.take': 700000 } },  // the autoplayer is too slow to win the struggle

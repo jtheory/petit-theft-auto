@@ -38,7 +38,8 @@ function autoplay(game, picks = [], o = {}) {
       if (c && !c.over && c.t > 0 && w?.up) { steerChase(game, c); await sleep(200); continue; }
       if (b && b.t > 0 && b.t < 25 && !b.over) { steerBoat(b); await sleep(100); continue; }
       if (ch && ch.gapY > 175 && ch.gapY < 222 && w?.up) { swipe(game, -60, 0); await sleep(150); continue; }
-      const opts = [...document.querySelectorAll('[data-choice]')];
+      const opts = [...document.querySelectorAll('.show [data-choice]')];   // not a card that's fading out
+      if (!opts.length && document.querySelector('[data-choice]')) { await sleep(100); continue; }   // one fading in or out: wait
       if (opts.length) {
         const el = opts[Math.min(opts.length - 1, picks[pickN++] ?? 0)];
         const r = el.getBoundingClientRect();

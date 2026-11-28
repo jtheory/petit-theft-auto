@@ -63,7 +63,7 @@ would wait on itself (this froze Mission 2 once).
 ## Tests
 
 ```bash
-node tools/test/run.js          # everything, ~5 minutes
+node tools/test/run.js          # everything, ~12 minutes
 node tools/test/run.js m7 chase # just these
 ```
 

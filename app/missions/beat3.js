@@ -7,6 +7,7 @@
 //   jerky     Teriyaki (as requested) / Original / Leave it
 //   chase     the first real fail state. Swipe up/down to change lanes; get in the called lane and swipe again
 //             to turn. If the cruiser closes the gap: BUSTED. Hit two cars: WRECKED. Either way, retry the chase.
+// As Lucita (state.lead): she picks the approach and drives; Jase reacts, calls the turns and buys the slushie.
 
 import { sfx } from '../audio/sfx.js';
 import { makeChatter } from '../game/say.js';
@@ -21,10 +22,11 @@ export default async function lateNightSpecial(game, radio) {
   const hud = (extra = {}) => ui.hud({ hearts: state.hearts, money: state.money, time: '11:52 PM', ...extra });
   const walk = async (obj, key, to, k = 18) => { obj.bob = true; await game.tween(obj, key, to, Math.abs(to - obj[key]) * k, 'linear'); obj.bob = false; };
   let stars = 0;
+  const L = state.lead === 'lucita', riders = L ? 'swap' : true;
 
   // ---------------- Arrival ----------------
   const ex = { cx: -100 };
-  game.setScene(a => { a.storeExterior(); a.convertible(Math.round(ex.cx), 262, true); });
+  game.setScene(a => { a.storeExterior(); a.convertible(Math.round(ex.cx), 262, riders); });
   ui.letterbox(true);
   sfx.play('engine');
   await game.tween(ex, 'cx', 20, 2400, 'out');
@@ -33,7 +35,7 @@ export default async function lateNightSpecial(game, radio) {
   ui.letterbox(false);
 
   // ---------------- The plan ----------------
-  game.setScene(a => { a.storeExterior(); a.convertible(46, 262, true); });
+  game.setScene(a => { a.storeExterior(); a.convertible(46, 262, riders); });
   await say('LUCITA', 'In and out. Nobody gets hurt.', 'lucita');
   await say('JASE', 'And we get the good jerky.', 'jase');
   ui.dim(true, 0.35);
@@ -42,9 +44,15 @@ export default async function lateNightSpecial(game, radio) {
   sfx.play('click');
   ui.choices(null);
   ui.dim(false);
-  if (f.approach === 'quiet') await say('LUCITA', 'Quiet means quiet, Jase.', 'lucita');
-  if (f.approach === 'loud') await say('LUCITA', "...Fine. But I'm not yelling.", 'lucita');
-  if (f.approach === 'buy') await say('LUCITA', 'Why.', 'lucita');
+  if (L) {
+    if (f.approach === 'quiet') await say('JASE', 'Quiet. Got it.', 'jase');
+    if (f.approach === 'loud') await say('JASE', 'Yes. YES. Can I do the yelling?', 'jase');
+    if (f.approach === 'buy') await say('JASE', 'Can I get a slushie?', 'jase');
+  } else {
+    if (f.approach === 'quiet') await say('LUCITA', 'Quiet means quiet, Jase.', 'lucita');
+    if (f.approach === 'loud') await say('LUCITA', "...Fine. But I'm not yelling.", 'lucita');
+    if (f.approach === 'buy') await say('LUCITA', 'Why.', 'lucita');
+  }
   ui.dim(true, 1);
   await game.wait(600);
 
@@ -63,14 +71,15 @@ export default async function lateNightSpecial(game, radio) {
   await game.wait(700);
 
   if (f.approach === 'buy') {
-    await say('JASE', 'One slushie, please. Blue.', 'jase');
+    if (L) await say('LUCITA', 'One slushie. Blue. For him.', 'lucita');
+    else await say('JASE', 'One slushie, please. Blue.', 'jase');
     await say('BENNY', "...That's three dollars.", 'benny');
     if (state.money >= 3) {
       state.money -= 3;
       sfx.play('register');
       hud();
     } else {
-      await say('JASE', `I have ${state.money ? '$' + state.money : 'nothing'}.`, 'jase');
+      await say(L ? 'LUCITA' : 'JASE', `I have ${state.money ? '$' + state.money : 'nothing'}.`, L ? 'lucita' : 'jase');
       await say('BENNY', "...It's fine. It's on me.", 'benny');
       f.slushieOnBenny = true;
     }
@@ -80,7 +89,7 @@ export default async function lateNightSpecial(game, radio) {
     sfx.play('hammer');
     stars = 1;
     hud({ wanted: stars });
-    await say('BENNY', 'Do you still want the slushie?', 'benny');
+    await say('BENNY', L ? 'Does he still want the slushie?' : 'Do you still want the slushie?', 'benny');
     await say('JASE', '...Yes.', 'jase');
     await say('LUCITA', 'Jase.', 'lucita');
   } else {
@@ -92,7 +101,8 @@ export default async function lateNightSpecial(game, radio) {
       await say('JASE', 'EVERYBODY DOWN!', 'jase');
       await say('BENNY', "It's just me, man.", 'benny');
     }
-    await say('JASE', "Hands where I can see them, Benny. Nobody's gotta be a hero tonight.", 'jase');
+    if (L) await say('LUCITA', "Hands where I can see them. Nobody's gotta be a hero tonight.", 'lucita');
+    else await say('JASE', "Hands where I can see them, Benny. Nobody's gotta be a hero tonight.", 'jase');
   }
   await say('BENNY', 'Jase? From Little League?', 'benny');
   st.blush = true;
@@ -134,8 +144,10 @@ export default async function lateNightSpecial(game, radio) {
   f.jerky = await input.pick();
   sfx.play('click');
   ui.choices(null);
-  if (f.jerky === 'original') await say('LUCITA', 'I said teriyaki.', 'lucita');
-  if (f.jerky === 'none') await say('LUCITA', 'Jase.', 'lucita');
+  if (L && f.jerky === 'original') await say('JASE', 'You literally just said teriyaki.', 'jase');
+  else if (L && f.jerky === 'none') await say('JASE', 'Not even the teriyaki?', 'jase');
+  else if (f.jerky === 'original') await say('LUCITA', 'I said teriyaki.', 'lucita');
+  else if (f.jerky === 'none') await say('LUCITA', 'Jase.', 'lucita');
   sfx.play('siren');
   await say('BENNY', 'Take a slushie. For the road. I already called them.', 'benny', { hold: 1200 });
   fill = ui.prompt('TAP', 'Run');
@@ -160,10 +172,13 @@ export default async function lateNightSpecial(game, radio) {
     ui.prompt(null);
     ui.progress(false);
     ui.dim(true, 0.55);
-    const lines = result === 'wrecked' ? ['You hit two cars, Jase.', 'Cars are not cones.', 'We are not insured.']
-      : ['We are not doing this again.', 'We are doing this again.', "Jase. Left is the one on the left."];
+    const lines = L
+      ? (result === 'wrecked' ? ['That was my dad’s car, Lucita.', 'Cars are not cones.', 'We are not insured.']
+        : ["I'm not mad. I'm a little mad.", 'We are doing this again.', 'Left. Is the one. On the left.'])
+      : (result === 'wrecked' ? ['You hit two cars, Jase.', 'Cars are not cones.', 'We are not insured.']
+        : ['We are not doing this again.', 'We are doing this again.', "Jase. Left is the one on the left."]);
     ui.el('busted', 'passed busted', `<div class="big">${result === 'wrecked' ? 'WRECKED' : 'BUSTED'}</div><div class="mn">Late Night Special</div>
-      <div class="fx">Lucita: "${lines[Math.min(f.busts - 1, 2)]}"</div><div class="cont">Tap to retry the chase</div>`);
+      <div class="fx">${L ? 'Jase' : 'Lucita'}: "${lines[Math.min(f.busts - 1, 2)]}"</div><div class="cont">Tap to retry the chase</div>`);
     await game.wait(1200);
     await input.tap();
     ui.hide('busted');
@@ -176,7 +191,7 @@ export default async function lateNightSpecial(game, radio) {
   const w = { cx: -100, foam: 0, px: 200 };
   game.setScene((a, t) => {
     a.carWash(t, w.foam);
-    a.convertible(Math.round(w.cx), 214, true);
+    a.convertible(Math.round(w.cx), 214, riders);
     if (w.px < 190) a.policeCar(Math.round(w.px), 300);
     if (w.px < 190) a.sirenGlow();
   });
@@ -194,9 +209,15 @@ export default async function lateNightSpecial(game, radio) {
   ui.el('lost', 'passed', '<div class="big" style="margin-top:110px;font-size:24px;color:#9be37a;text-shadow:0 2px 0 #1b3a12">WANTED: you&rsquo;re clear</div>');
   await game.wait(1800);
   ui.hide('lost');
-  await say('LUCITA', '...Did we just get the car washed?', 'lucita');
-  await say('JASE', 'Two birds.', 'jase');
-  await say('LUCITA', 'The top was down, Jase.', 'lucita');
+  if (L) {
+    await say('JASE', '...Did we just get the car washed?', 'jase');
+    await say('LUCITA', 'Two birds.', 'lucita');
+    await say('JASE', 'The top was down, Lucita.', 'jase');
+  } else {
+    await say('LUCITA', '...Did we just get the car washed?', 'lucita');
+    await say('JASE', 'Two birds.', 'jase');
+    await say('LUCITA', 'The top was down, Jase.', 'lucita');
+  }
   await game.wait(500);
 
   // ---------------- Mission passed ----------------
@@ -223,7 +244,13 @@ const KINDS = {
   gator: { w: 38, slow: 0,  lead: 0.06 },
 };
 const CAR_HITS = 2;
-const APPROVE = [['LUCITA', 'Yes! Like that.'], ['LUCITA', 'Okay. Okay, that was good.'], ['LUCITA', 'Who taught you to drive like that?']];
+// What the passenger says. Lucita rides with Jase driving; when she drives (state.lead), Jase rides.
+const NAV = {
+  jase: { intro: 'Drive. DRIVE.', beside: "There's a car there!", hit: 'Jase! She can NOT take another one of those.', gator: 'Was that a gator?',
+    other: 'Other way!', missed: 'That was the turn!', approve: ['Yes! Like that.', 'Okay. Okay, that was good.', 'Who taught you to drive like that?'] },
+  lucita: { intro: 'Go. Go go go go.', beside: "There's a car there!", hit: "Lucita! That's my dad's car!", gator: 'Was that a gator?',
+    other: 'Other way!', missed: 'That was the turn!', approve: ['YES. Like that!', 'Okay. Okay, that was good.', 'Where did you learn to drive like that?'] },
+};
 
 export async function chase(game, stars, startGap, busts, opts = {}) {
   const { ui, say, input, state } = game;
@@ -239,7 +266,9 @@ export async function chase(game, stars, startGap, busts, opts = {}) {
   let seed = 7 + busts * 13;
   const rnd = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
   let nextSpawn = 1.2, turn = null, turnIdx = 0, turning = false, saidGator = false;
-  const chat = makeChatter(say, { hold: 500 }), line = chat.line;
+  const chat = makeChatter(say, { hold: 500 });
+  const L = state.lead === 'lucita', N = NAV[L ? 'lucita' : 'jase'];
+  const nav = text => chat.line(L ? 'JASE' : 'LUCITA', text, L ? 'jase' : 'lucita');   // the passenger
   const laneOf = dir => dir === 'up' ? 0 : 1;
 
   game.setScene((a, t, dt) => {
@@ -270,7 +299,7 @@ export async function chase(game, stars, startGap, busts, opts = {}) {
     const px = Math.round(PX - c.knock * 14), py = Math.round(c.y);
     a.g.save();
     if (c.tilt) { a.g.translate(px + 45, py - 14); a.g.rotate(c.tilt * 0.38); a.g.translate(-(px + 45), -(py - 14)); }
-    a.convertible(px, py, true);
+    a.convertible(px, py, L ? 'swap' : true);
     if (c.tilt) for (let k = 0; k < 4; k++) a.R(px - 6 - k * 10, py - 4 + (k % 2), 8, 2, 'rgba(40,40,44,.8)');   // skid marks
     a.g.restore();
     // the cruiser is always in your mirror: a full lead still leaves its nose on screen
@@ -286,7 +315,7 @@ export async function chase(game, stars, startGap, busts, opts = {}) {
   damage();
   ui.prompt('SWIPE ↑↓', 'Change lanes', 'high');
   setTimeout(() => { if (!turn) ui.prompt(null); }, 2500);
-  if (busts === 0 && opts.intro !== false) line('LUCITA', 'Drive. DRIVE.', 'lucita');
+  if (busts === 0 && opts.intro !== false) nav(N.intro);
 
   const turnPrompt = () => {
     if (!turn) return;
@@ -306,7 +335,7 @@ export async function chase(game, stars, startGap, busts, opts = {}) {
       await game.tween(c, 'y', y0 + (LANES[to] - y0) * 0.25, 90, 'out');
       await game.tween(c, 'y', y0, 140, 'out');
       bumping = false;
-      if (!c.saidBeside) { c.saidBeside = true; line('LUCITA', "There's a car there!", 'lucita'); }
+      if (!c.saidBeside) { c.saidBeside = true; nav(N.beside); }
       return;
     }
     c.lane = to;
@@ -332,15 +361,14 @@ export async function chase(game, stars, startGap, busts, opts = {}) {
     nextSpawn = 1.4;
     await game.tween(c, 'tilt', 0, 380, 'out');
     turning = false;
-    const [who, text] = APPROVE[Math.min(n - 1, APPROVE.length - 1)];
-    line(who, text, 'lucita');
+    nav(N.approve[Math.min(n - 1, N.approve.length - 1)]);
   };
   input.waiter = {
     up(g) {
       if (turning || Math.abs(g.dy) < 35 || Math.abs(g.dy) < Math.abs(g.dx)) return;
       const dir = g.dy < 0 ? 'up' : 'down';
       if (turn && c.lane === turn.lane && dir === turn.dir) return takeTurn();
-      if (turn && c.lane === turn.lane && dir !== turn.dir) line('LUCITA', 'Other way!', 'lucita');
+      if (turn && c.lane === turn.lane && dir !== turn.dir) nav(N.other);
       changeLane(laneOf(dir));
       turnPrompt();
     },
@@ -393,11 +421,11 @@ export async function chase(game, stars, startGap, busts, opts = {}) {
             c.flash = 0.5;
             sfx.play('crash');
             damage();
-            if (c.hits === 1) line('LUCITA', 'Jase! She can NOT take another one of those.', 'lucita');
+            if (c.hits === 1) nav(N.hit);
           } else {
             c.shake = 0.4;
             sfx.play('thud');
-            if (o.kind === 'gator' && !saidGator) { saidGator = true; line('LUCITA', 'Was that a gator?', 'lucita'); }
+            if (o.kind === 'gator' && !saidGator) { saidGator = true; nav(N.gator); }
           }
         }
       }
@@ -408,14 +436,14 @@ export async function chase(game, stars, startGap, busts, opts = {}) {
         turn = { dir: tn.dir, lane: laneOf(tn.dir), start: c.t, until: c.t + WINDOW, scroll0: c.scroll };
         sfx.play('prompt');
         turnPrompt();
-        line('LUCITA', tn.dir === 'up' ? (turnIdx === 1 ? 'Left up here! Get over!' : 'Left! Left at the light!') : 'Right! Take the right!', 'lucita');
+        nav(tn.dir === 'up' ? (turnIdx === 1 ? 'Left up here! Get over!' : 'Left! Left at the light!') : 'Right! Take the right!');
       }
       if (turn && c.t > turn.until) {
         turn = null;
         c.gap -= 0.15;
         ui.prompt(null);
         sfx.play('heartDown');
-        line('LUCITA', 'That was the turn!', 'lucita');
+        nav(N.missed);
       }
       ui.progress('Lead', Math.max(0, c.gap) * 100, 'left');
       if (c.hits >= CAR_HITS) return resolve('wrecked');

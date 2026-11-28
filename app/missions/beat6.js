@@ -10,6 +10,7 @@
 //               into it and the view cuts to the narrow side channel.
 //   channel     SWIPE ↑ for "hard left" into the channel (miss it and you get yelled at, nothing worse)
 //   lost them   +1 heart ("That felt fun.")
+// As Lucita (state.lead): she drives; Jase shouts the warnings and gets the "if we die out here" line.
 
 import { sfx } from '../audio/sfx.js';
 import { makeChatter } from '../game/say.js';
@@ -20,6 +21,9 @@ const SURVIVE = 25;
 export default async function inDeepWater(game, radio) {
   const { ui, say, input, state } = game;
   const f = state.flags;
+  const L = state.lead === 'lucita', driver = L ? 'Lucita' : 'Jase';
+  // the passenger shouts; the driver drives
+  const P = L ? ['JASE', 'jase'] : ['LUCITA', 'lucita'], D = L ? ['LUCITA', 'lucita'] : ['JASE', 'jase'];
 
   // ---------------- The marina ----------------
   const mk = { bx: 70 };
@@ -50,9 +54,9 @@ export default async function inDeepWater(game, radio) {
     sfx.play('busted');
     ui.hud(null);
     ui.dim(true, 0.55);
-    const lines = ['They have a helicopter, Jase.', 'Stay. Out. Of. The. Light.', 'It is a very big light.'];
+    const lines = [`They have a helicopter, ${driver}.`, 'Stay. Out. Of. The. Light.', 'It is a very big light.'];
     ui.el('busted', 'passed busted', `<div class="big">BUSTED</div><div class="mn">In Deep Water</div>
-      <div class="fx">Lucita: "${lines[Math.min(f.boatBusts - 1, 2)]}"</div><div class="cont">Tap to retry</div>`);
+      <div class="fx">${L ? 'Jase' : 'Lucita'}: "${lines[Math.min(f.boatBusts - 1, 2)]}"</div><div class="cont">Tap to retry</div>`);
     await game.wait(1200);
     await input.tap();
     ui.hide('busted');
@@ -82,7 +86,7 @@ export default async function inDeepWater(game, radio) {
     input.waiter = { up(g) {
       if (g.dx > -35 || Math.abs(g.dx) < Math.abs(g.dy)) return;
       if (beside()) { input.waiter = null; r(true); }
-      else if (ch.gapY + GAP_H <= BOAT_Y + 4 && !saidWait) { saidWait = true; say('LUCITA', 'Not yet!', 'lucita', { passive: true, hold: 300 }); }
+      else if (ch.gapY + GAP_H <= BOAT_Y + 4 && !saidWait) { saidWait = true; say(P[0], 'Not yet!', P[1], { passive: true, hold: 300 }); }
     }, down() {}, move() {}, done() {} };
     const watch = setInterval(() => { if (ch.gapY > BOAT_Y + 4) { clearInterval(watch); r(false); } if (!input.waiter) clearInterval(watch); }, 50);
   });
@@ -104,9 +108,9 @@ export default async function inDeepWater(game, radio) {
     ui.dim(false);
     await game.wait(400);
   }
-  else await say('LUCITA', 'LEFT, Jase. The channel was on the LEFT.', 'lucita');
-  await say('LUCITA', 'Jase, if we die out here—', 'lucita');
-  await say('JASE', "We're not dying out here. We still have that coupon for the escape room.", 'jase');
+  else await say(P[0], `LEFT, ${driver}. The channel was on the LEFT.`, P[1]);
+  await say(P[0], `${driver}, if we die out here—`, P[1]);
+  await say(D[0], "We're not dying out here. We still have that coupon for the escape room.", D[1]);
   music.stop(2.5);
 
   // ---------------- Lost them ----------------
@@ -161,8 +165,10 @@ async function searchlight(game, busts) {
   ui.hud({ hearts: state.hearts, money: state.money, time: '9:41 PM', wanted: 3, minimap: false });
   ui.prompt('DRAG', 'Steer · stay out of the light', 'high');
   setTimeout(() => ui.prompt(null), 3000);
-  const chat = makeChatter(say, { hold: 500 }), line = chat.line;
-  if (busts === 0) line('LUCITA', "They've got a chopper on us!", 'lucita');
+  const chat = makeChatter(say, { hold: 500 });
+  const L = state.lead === 'lucita';
+  const line = text => chat.line(L ? 'JASE' : 'LUCITA', text, L ? 'jase' : 'lucita');   // the passenger
+  if (busts === 0) line("They've got a chopper on us!");
   const k = () => game.canvas.getBoundingClientRect().width / 180;
   const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
   input.waiter = {
@@ -187,7 +193,7 @@ async function searchlight(game, busts) {
       // the light hunts you with a lag and a wander; every few seconds it lunges at a spot near you
       const hunt = 32 + s.t * 1.6 - busts * 4;
       let gx = s.bx + Math.sin(s.t * 1.1) * 26, gy = s.by + Math.cos(s.t * 0.8) * 20, sp = hunt;
-      if (s.t > s.nextDash && !s.dash) { s.dash = { x: s.bx + s.vx * 0.7 + (rnd() - 0.5) * 24, y: s.by + s.vy * 0.7 + (rnd() - 0.5) * 24, until: s.t + 1 };   /* aimed where you're heading */ if (!said.has('dash')) { said.add('dash'); line('LUCITA', 'Here it comes!', 'lucita'); } }
+      if (s.t > s.nextDash && !s.dash) { s.dash = { x: s.bx + s.vx * 0.7 + (rnd() - 0.5) * 24, y: s.by + s.vy * 0.7 + (rnd() - 0.5) * 24, until: s.t + 1 };   /* aimed where you're heading */ if (!said.has('dash')) { said.add('dash'); line('Here it comes!'); } }
       if (s.dash) { gx = s.dash.x; gy = s.dash.y; sp = 120; if (s.t > s.dash.until) { s.dash = null; s.nextDash = s.t + 3.5 + rnd() * 2.5; } }
       const lx = gx - s.sx, ly = gy - s.sy, ld = Math.hypot(lx, ly), lm = Math.min(ld, sp * dt);
       if (ld > 0.01) { s.sx += lx / ld * lm; s.sy += ly / ld * lm; }
@@ -198,8 +204,8 @@ async function searchlight(game, busts) {
       const lit = inLight || inHeadlight;
       // every second in a light gets them closer to identifying you; it never goes back down
       if (lit) s.det = clamp(s.det + (inLight ? DET_LIGHT : DET_HEADLIGHT) * dt, 0, 1);
-      if (inHeadlight && !said.has('cop')) { said.add('cop'); line('LUCITA', 'Not toward the cops, Jase!', 'lucita'); }
-      if (lit && s.det > 0.5 && !said.has('half')) { said.add('half'); line('LUCITA', 'Get out of the light!', 'lucita'); }
+      if (inHeadlight && !said.has('cop')) { said.add('cop'); line(`Not toward the cops, ${L ? 'Lucita' : 'Jase'}!`); }
+      if (lit && s.det > 0.5 && !said.has('half')) { said.add('half'); line('Get out of the light!'); }
       ui.progress('Spotted', s.det * 100, 'left');
       ui.el('timer', 'timer', `<span>Reach the channel</span> 0:${String(Math.max(0, Math.ceil(SURVIVE - s.t))).padStart(2, '0')}`);
       if (s.det >= 1) return resolve(false);

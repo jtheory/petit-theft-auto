@@ -16,6 +16,9 @@
 //              Jump him: RAPID TAP fast enough and you get the gun (four-way split, no heart change, "Don't do that
 //                again."). Too slow: it goes off into the ceiling (+1 siren), Rudy runs with half ($700,000), -1 heart.
 //   getaway    the chase from Mission 3, in daylight. +2 stars for the alarm; difficulty capped at 3.
+// As Lucita (state.lead): Jase whispers he can grab the gun. Talk him down is yours to play: three exchanges, pick
+// her line each time; two good ones and he folds (f.trusted 'lucita', +1 heart), otherwise he takes half
+// ('talkFailed', no change). Or let him change the deal, or give Jase the word (his rapid tap). She drives the getaway.
 
 import { sfx } from '../audio/sfx.js';
 import { playLoop } from '../audio/music.js';
@@ -24,6 +27,7 @@ import { chase } from './beat3.js';
 export default async function theJob(game, radio) {
   const { ui, say, input, state } = game;
   const f = state.flags;
+  const L = state.lead === 'lucita';
   let stars = 0;
   const crewSprites = (a, masked, xs) => {
     const s = masked ? [a.RUDY_MASK, a.TINA_MASK, a.LUCITA_MASK, a.JASE_MASK] : [a.RUDY, a.TINA, a.LUCITA_CASUAL, a.JASE];
@@ -48,7 +52,7 @@ export default async function theJob(game, radio) {
   ui.choices('Choose your approach', [
     ['smart', 'The Smart Way', "Tina's plan. Patient. Careful. Cameras."],
     ['loud', 'The Loud Way', "Rudy's plan. Fast, and nobody misses it."],
-    ['ceiling', 'Through the Ceiling Tiles', 'Your plan. Quiet, if the ceiling holds.'],
+    ['ceiling', 'Through the Ceiling Tiles', L ? "Jase's plan. Quiet, if the ceiling holds." : 'Your plan. Quiet, if the ceiling holds.'],
   ], 'The more 🚨 heat you bring, the harder the getaway.');
   f.jobApproach = await input.pick();
   sfx.play('click');
@@ -56,7 +60,10 @@ export default async function theJob(game, radio) {
   ui.dim(false);
   if (f.jobApproach === 'smart') await say('TINA', 'Finally.', 'tina');
   if (f.jobApproach === 'loud') await say('RUDY', 'Now we are talking.', 'rudy');
-  if (f.jobApproach === 'ceiling') await say('LUCITA', 'Why is it always the ceiling with you.', 'lucita');
+  if (f.jobApproach === 'ceiling') {
+    if (L) await say('JASE', 'The ceiling. Thank you. Finally.', 'jase');
+    else await say('LUCITA', 'Why is it always the ceiling with you.', 'lucita');
+  }
   ui.dim(true, 1);
   await game.wait(500);
 
@@ -208,12 +215,21 @@ export default async function theJob(game, radio) {
   ui.dim(true, 0.3);
   await say('RUDY', "Change of plans. Eternal Shores wants two million by Friday. I'm taking half.", 'rudy');
   await say('RUDY', "Nothing personal. The maintenance fees are spiritual AND financial.", 'rudy');
-  await say('LUCITA', '(whispering) Jase. I can talk him down. Leave it to me.', 'lucita', { italic: true, keep: true, hold: 300 });
-  ui.choices('Rudy has a gun', [
-    ['lucita', 'Let Lucita handle it', 'Fingers crossed.'],
-    ['pay', 'Let Rudy change the deal', 'Nobody gets hurt.'],
-    ['jump', 'Jump him', "You can get the gun away if you're fast."],
-  ]);
+  if (L) {
+    await say('JASE', "(whispering) I can get the gun. Say the word.", 'jase', { italic: true, keep: true, hold: 300 });
+    ui.choices('Rudy has a gun', [
+      ['lucita', 'Talk him down', 'Your words. Choose them well.'],
+      ['pay', 'Let Rudy change the deal', 'Nobody gets hurt.'],
+      ['jump', 'Give Jase the word', 'He thinks he can get the gun.'],
+    ]);
+  } else {
+    await say('LUCITA', '(whispering) Jase. I can talk him down. Leave it to me.', 'lucita', { italic: true, keep: true, hold: 300 });
+    ui.choices('Rudy has a gun', [
+      ['lucita', 'Let Lucita handle it', 'Fingers crossed.'],
+      ['pay', 'Let Rudy change the deal', 'Nobody gets hurt.'],
+      ['jump', 'Jump him', "You can get the gun away if you're fast."],
+    ]);
+  }
   f.trusted = await input.pick();
   sfx.play('click');
   ui.choices(null);
@@ -225,7 +241,36 @@ export default async function theJob(game, radio) {
     hud('12:02 PM');
     ui.toast(title, body, d ? '#ff5d8f' : '#aaaaaa');
   };
-  if (f.trusted === 'lucita') {
+  if (L && f.trusted === 'lucita') {
+    ui.dim(false);
+    const good = await talkDown(game);
+    if (good >= 2) {
+      await say('RUDY', "...Yeah, okay. That's fair. That's fair.", 'rudy');
+      take = 1050000;
+      vt.rudyGun = false;
+      await say('JASE', '...Remind me never to owe you anything.', 'jase');
+      heart(1, 'Relationship ↑', 'Jase let you handle it. You handled it.');
+    } else {
+      f.trusted = 'talkFailed';
+      await say('RUDY', "Nice try. I'm still taking half.", 'rudy');
+      await say('JASE', 'You tried.', 'jase');
+      take = 700000;
+      vt.rudyGun = false;
+      sfx.play('register');
+      heart(0, 'Relationship unchanged', "He didn't buy it. Jase didn't blame you.");
+    }
+    await game.wait(1800);
+  } else if (L && f.trusted === 'pay') {
+    await say('LUCITA', "Fine. Take it. Nobody's getting shot over a condo.", 'lucita');
+    await say('RUDY', "It's a timeshare. Thank you.", 'rudy');
+    await say('JASE', "I could've had him.", 'jase');
+    ui.dim(false);
+    take = 700000;
+    vt.rudyGun = false;
+    sfx.play('register');
+    heart(0, 'Relationship unchanged', 'Nobody got hurt.');
+    await game.wait(2000);
+  } else if (f.trusted === 'lucita') {
     await say('JASE', '...Okay.', 'jase');
     await say('LUCITA', 'Rudy. Who drove your brother to the hospital at four in the morning? Three times?', 'lucita');
     await say('RUDY', '...You did.', 'rudy');
@@ -260,8 +305,9 @@ export default async function theJob(game, radio) {
       await say('JASE', 'Mine now.', 'jase');
       await say('RUDY', "...Okay. Okay! It wasn't even loaded. Probably.", 'rudy');
       await say('LUCITA', "Don't ever do that again.", 'lucita');
+      if (L) await say('JASE', 'You said the word!', 'jase');
       take = 1050000;
-      heart(0, 'Relationship unchanged', 'She told you she had it.');
+      heart(0, 'Relationship unchanged', L ? 'It worked. She hated it.' : 'She told you she had it.');
       await game.wait(2000);
     } else {
       f.trusted = 'jumpFailed';
@@ -275,7 +321,7 @@ export default async function theJob(game, radio) {
       take = 700000;
       vt.gone = true;
       sfx.play('carDoor');
-      heart(-1, 'Relationship ↓', 'She told you she had it.');
+      heart(-1, 'Relationship ↓', L ? 'You gave him the word.' : 'She told you she had it.');
       await game.wait(2200);
     }
   }
@@ -286,8 +332,8 @@ export default async function theJob(game, radio) {
   stars = Math.min(5, stars + 2);
   hud('12:03 PM');
   ui.toast('Alarm', `+🚨🚨 for the alarm. Getaway: ${['easy', 'easy', 'medium', 'hard'][Math.min(3, stars)]}.`, '#ff5a4a', 2600);
-  if (f.trusted === 'lucita') await say('LUCITA', 'Drive like you mean it.', 'lucita');
-  if (f.trusted === 'lucita') await say('JASE', 'I always mean it.', 'jase');
+  if (f.trusted === 'lucita' && L) { await say('JASE', 'Drive like you mean it.', 'jase'); await say('LUCITA', 'I always mean it.', 'lucita'); }
+  else if (f.trusted === 'lucita') { await say('LUCITA', 'Drive like you mean it.', 'lucita'); await say('JASE', 'I always mean it.', 'jase'); }
   ui.dim(true, 1);
   await game.wait(500);
   ui.checklist(null);
@@ -321,8 +367,45 @@ export default async function theJob(game, radio) {
   ui.dim(true, 0.6);
   sfx.play('passed');
   await ui.passed('MISSION PASSED', 'The Job', `$${take.toLocaleString('en-US')}`,
-    { lucita: 'Rudy is fine. Rudy has snacks.', pay: 'Rudy is at Eternal Shores.', jumped: 'Rudy is fine. Rudy is unarmed.', jumpFailed: 'Rudy is somewhere with a duffel bag.' }[f.trusted], () => input.tap());
+    { lucita: 'Rudy is fine. Rudy has snacks.', talkFailed: 'Rudy is at Eternal Shores.', pay: 'Rudy is at Eternal Shores.', jumped: 'Rudy is fine. Rudy is unarmed.', jumpFailed: 'Rudy is somewhere with a duffel bag.' }[f.trusted], () => input.tap());
   ui.dim(false);
   state.mission = 8;
   game.save();
+}
+
+// As Lucita: talk Rudy down. Three exchanges; pick her line. Returns how many landed.
+const TALK = [
+  { opts: [
+    ['brother', 'Rudy. Who drove your brother to the hospital at four in the morning? Three times?', '...You did.', true],
+    ['threat', 'Put it down, or I put you down.', "See, that's not helping.", false],
+    ['math', 'Two million? For a timeshare?', "It's a lifestyle, Lucita.", false],
+  ] },
+  { rudy: 'That was different. That was family.', opts: [
+    ['shame', 'Your brother would be ashamed of you.', 'Leave him out of this.', false],
+    ['forever', "And you're buying a week a year of forever. You want to show up to forever owing me?", "...I hadn't thought about forever like that.", true],
+    ['scam', 'Eternal Shores is a scam, Rudy.', "Don't. Don't talk about Eternal Shores.", false],
+  ] },
+  { rudy: 'But they want it Friday.', opts: [
+    ['skip', "Then don't pay them.", "You can't just not pay forever.", false],
+    ['jase', "Take it out of Jase's cut.", null, false],
+    ['fair', 'Then pay them with your quarter. Like we said. Fair is fair.', null, true],
+  ] },
+];
+async function talkDown(game) {
+  const { ui, say, input } = game;
+  let good = 0;
+  for (const round of TALK) {
+    if (round.rudy) await say('RUDY', round.rudy, 'rudy', { keep: true, hold: 300 });
+    ui.choices('Talk him down', round.opts.map(([k, line]) => [k, `“${line}”`]));
+    const k = await input.pick();
+    sfx.play('click');
+    ui.choices(null);
+    ui.hide('sub');
+    const [, line, reply, ok] = round.opts.find(o => o[0] === k);
+    await say('LUCITA', line, 'lucita');
+    if (k === 'jase') await say('JASE', 'Hey!', 'jase');
+    if (reply) await say('RUDY', reply, 'rudy');
+    if (ok) good++;
+  }
+  return good;
 }

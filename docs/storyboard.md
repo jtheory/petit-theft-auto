@@ -92,7 +92,7 @@ the story is the same (Beat 2 is always Jase's).
 **As built** (`app/missions/beat1-lucita.js`):
 - *Cold open:* `Port Mangrove Correctional. 1,094 days. One to go.` Card **Time Served**.
 - Guard (Earl, offscreen): "Caminito. Lights out at ten. Pack your stuff." / Lucita: "It's one bag, Earl." HUD shows her commissary, $11.
-- **Pack up** (any order, same verbs as Jase's repairs): HOLD to peel the photo off the wall (the porch, back when it was blue: "The porch. Before it went gray."), RAPID TAP to stack his letters (`156 from Jase. 40 mention grout.`), SWIPE to cross off the last day.
+- **Pack up** (any order, same verbs as Jase's repairs): HOLD to peel the photo off the wall (the porch, back when it was blue: "The porch. Before it went gray."), RAPID TAP to stack his letters (`Every one he sent.`), SWIPE to cross off the last day.
 - **The phone** ("Phone's free, Caminito. Five minutes."). What she does decides the house tomorrow; Jase's half happens offscreen on his $12:
   - *Call his mother:* Ma is thrilled ("Are they feeding you in there?"), reports he's thin, and has her send him $10 "for food" (HOLD; commissary $11 → $1). "I'll talk to him about that house." / "Don't tell him I called." / "I would never." → all three repairs, Jase has $2. In Beat 2 Ma texts him: "LUCITA CALLED ME!! she sent u $10. buy a vegetable". Credits: Ma, "Lucita called her".
   - *Call Jase:* he's caught off guard; she lists the roof and the grout; he cuts her off ("I got it. Roof. Grout. I got it." / "...I gotta go."). He does exactly that and leaves the porch gray. In Beat 2: "It's still standing." / "Roof and grout. Like you said." / "...Yeah. Like I said."
@@ -218,6 +218,11 @@ Hearts go down for: dismissive replies (👍), ignoring texts, trusting Rudy, sk
 - **Escape:** a car wash, top down, then WANTED: you're clear. "...Did we just get the car washed?" / "Two birds." / "The top was down, Jase."
 - **Radio:** Talk 1490 covers the porch (HOA) before this mission and the robbery after it.
 - Balance (simulated): 1 star comfortable, 2 stars tight, 3 stars usually needs a retry; doing nothing is busted in about 8 seconds.
+
+**As Lucita** ("Who leads?": he drives / she drives):
+- She picks the approach; Jase reacts ("Quiet. Got it." / "Yes. YES. Can I do the yelling?" / "Can I get a slushie?"). Buying first, she buys his slushie ("One slushie. Blue. For him." / "Does he still want the slushie?" / "...Yes." / "Jase."). Benny still recognizes Jase.
+- She drives the chase; Jase rides and calls the turns. His lines: "Go. Go go go go.", "Lucita! That's my dad's car!" (first car hit), "YES. Like that!" / "Where did you learn to drive like that?". Busted: "I'm not mad. I'm a little mad." / "Left. Is the one. On the left."; wrecked: "That was my dad's car, Lucita."
+- Car wash: "...Did we just get the car washed?" / "Two birds." / "The top was down, Lucita."
 
 ---
 
@@ -356,6 +361,8 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 - **Hard left:** top-down. An opening in the left bank (a side channel) slides down toward the boat; SWIPE ← while it's beside you and the boat swings left into it, then the view cuts to the narrow side channel. Too early: "Not yet!". Miss it: "LEFT, Jase. The channel was on the LEFT." (no penalty). Then the escape-room coupon exchange.
 - **Lost them:** WANTED: you're clear. "That felt fun." +1 heart ("Shared near-death experience."). End card: "Boats returned: 0".
 
+**As Lucita** (he drives the boat / she drives the boat): she steers; Jase shouts the warnings ("Not toward the cops, Lucita!"), misses get "LEFT, Lucita.", and he gets "Lucita, if we die out here—" / "...escape room."
+
 ---
 
 ## Beat 7: The Job (draft 1)
@@ -409,6 +416,16 @@ Optional. Skipping it costs a heart later ("You never take me anywhere.").
 - **Checklist:** a corner list (Get to the vault, Open the vault, Bag the money, Get away) ticks off as you go. The vault: Tina's timer bar, the door swings open, RAPID TAP to bag it ($4.2M, four ways).
 - **Betrayal:** set up in the crew scene (Rudy on the phone: he owes Eternal Shores). In the vault Rudy breaks the deal: Eternal Shores wants two million by Friday, so he's taking half. Lucita whispers: "I can talk him down. Leave it to me." Let Lucita handle it ("Fingers crossed."): she reminds him who drove his brother to the hospital, and asks if he wants to show up to forever owing her; Rudy folds, +1 heart, $1,050,000. Let Rudy change the deal ("Nobody gets hurt."): $700,000, no heart change ("I had it, Jase."). Jump him ("You can get the gun away if you're fast."): RAPID TAP 9 times in 2.2 seconds and you get the gun ($1,050,000, no heart change, "Don't ever do that again."); too slow and it goes off into the ceiling (+1 siren), Rudy runs with half, $700,000, -1 heart.
 - **Getaway:** the Mission 3 chase in daylight, stars +2 for the alarm (difficulty capped at 3), BUSTED/WRECKED/retry with Tina's line.
+
+**As Lucita** (he drives the getaway / she runs the crew):
+- In the vault Jase whispers: "I can get the gun. Say the word." Choices: Talk him down ("Your words. Choose them well.") / Let Rudy change the deal / Give Jase the word.
+- **Talk him down** is played: three exchanges, pick her line each time.
+  1. "Who drove your brother to the hospital at four in the morning? Three times?" (lands: "...You did.") / "Put it down, or I put you down." / "Two million? For a timeshare?"
+  2. Rudy: "That was different. That was family." — "Your brother would be ashamed of you." / "And you're buying a week a year of forever. You want to show up to forever owing me?" (lands) / "Eternal Shores is a scam, Rudy."
+  3. Rudy: "But they want it Friday." — "Then don't pay them." / "Take it out of Jase's cut." ("Hey!") / "Then pay them with your quarter. Like we said. Fair is fair." (lands)
+  - Two that land: "That's fair." $1,050,000, +1 heart, Jase: "...Remind me never to owe you anything." Fewer: "Nice try. I'm still taking half." $700,000, no change ("You tried."); credits: "Couldn't talk him down".
+- Let Rudy change the deal: she says the condo line, Jase: "I could've had him." Give Jase the word: his rapid tap; success adds "You said the word!", failure costs the heart ("You gave him the word.").
+- She drives the getaway ("Drive like you mean it." / "I always mean it." swap).
 
 ---
 
