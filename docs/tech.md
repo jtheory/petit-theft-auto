@@ -17,7 +17,7 @@ On desktop the game shows a "please steal a phone" gate; tap through it, or add 
 Progress is saved in `localStorage`; run `game.reset()` in the console to start over.
 On launch, a save mid-story offers Continue / New game; a save from the ending just starts a new game.
 
-Other pages: `/radio.html` (radio prototype), `/sfx.html` (sound board).
+Other pages: `/radio.html` (radio prototype), `/sfx.html` (sound board), `/music.html` (music editor: loop a piece while editing its text).
 
 ## Layout
 

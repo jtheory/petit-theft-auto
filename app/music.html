@@ -1,0 +1,365 @@
+<meta charset="utf-8">
+<title>Petit Theft Music</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap">
+<style>
+  /* Layout: a dev tool for iterating on the score. Piece picker + loop toggle up top, the text editor,
+     then a step grid that shows what the text parses to, with a playhead. Single dark look, like sfx.html. */
+  :root {
+    --bg: #101118; --pad: #1b1d27; --pad-hi: #262a38; --line: #30344a; --text: #eceef5; --muted: #8d92a6;
+    --gold: #f3c98b; --pink: #ff6f9c; --bad: #ff7b7b;
+    --font: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+    --mono: ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+    color-scheme: dark;
+  }
+  body { background: var(--bg); color: var(--text); font-family: var(--font); margin: 0; }
+  main { max-width: 1100px; margin: 0 auto; padding-block: 20px 32px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); display: grid; gap: 14px; }
+  .eyebrow { font: 600 10.5px var(--font); letter-spacing: .22em; text-transform: uppercase; color: var(--muted); }
+  h1 { font: 700 22px/1.15 var(--font); margin: 6px 0 0; }
+  .bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+  select, button { font: 600 13px var(--font); color: var(--text); background: var(--pad); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; }
+  select { min-width: 220px; }
+  button:focus-visible, select:focus-visible, textarea:focus-visible { outline: 2px solid var(--gold); outline-offset: 2px; }
+  #loop { min-width: 110px; }
+  #loop[aria-pressed="true"] { border-color: var(--pink); color: var(--pink); background: var(--pad-hi); }
+  .pos { font: 600 13px var(--mono); color: var(--muted); margin-left: auto; font-variant-numeric: tabular-nums; }
+  .where { color: var(--muted); font-size: 12.5px; }
+  .where code { color: var(--gold); }
+  textarea { width: 100%; box-sizing: border-box; min-height: 260px; resize: vertical; background: #0b0c12; color: var(--text); border: 1px solid var(--line); border-radius: 10px; padding: 12px; font: 13px/1.55 var(--mono); white-space: pre; overflow-wrap: normal; overflow-x: auto; tab-size: 2; }
+  .msg { font: 12.5px/1.5 var(--mono); color: var(--muted); min-height: 1.5em; white-space: pre-wrap; }
+  .msg.bad { color: var(--bad); }
+  .tracks { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tracks button { padding: 6px 10px; font-size: 12px; }
+  .tracks button[aria-pressed="false"] { opacity: .4; text-decoration: line-through; }
+  .grid-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--pad); }
+  table { border-collapse: collapse; font: 11px var(--mono); }
+  th { position: sticky; left: 0; background: var(--pad); text-align: left; padding: 3px 10px 3px 8px; color: var(--muted); font-weight: 600; z-index: 1; }
+  td { min-width: 26px; height: 20px; padding: 0 2px; text-align: center; border-left: 1px solid rgba(255,255,255,.04); color: var(--text); }
+  td.bar0 { border-left: 1px solid var(--line); }
+  td.hold { background: rgba(243,201,139,.12); color: transparent; }
+  td.note { background: rgba(243,201,139,.22); }
+  td.rest { color: transparent; }
+  td.bad { color: var(--bad); }
+  tr.muted td { opacity: .3; }
+  td.now { box-shadow: inset 0 0 0 1px var(--pink); }
+  tr.ruler td { color: var(--muted); font-size: 10px; height: 16px; text-align: left; }
+  p { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin: 0; }
+  p code { color: var(--text); }
+</style>
+<main>
+  <header>
+    <div class="eyebrow">Petit Theft Auto &middot; Music</div>
+    <h1>Music editor</h1>
+  </header>
+
+  <div class="bar">
+    <select id="piece" aria-label="Piece"></select>
+    <button id="loop" aria-pressed="false" title="Ctrl/Cmd+Enter">&#9654; Loop</button>
+    <button id="copy">Copy</button>
+    <button id="revert">Revert</button>
+    <span class="pos" id="pos"></span>
+  </div>
+  <div class="where" id="where"></div>
+
+  <textarea id="text" spellcheck="false" autocapitalize="off" autocomplete="off" aria-label="Piece text"></textarea>
+  <div class="msg" id="msg"></div>
+
+  <div class="tracks" id="tracks" aria-label="Mute tracks"></div>
+  <div class="grid-wrap"><table id="grid"></table></div>
+
+  <p>Edits play as you type (changes land within a fraction of a second). Drafts are kept in this browser until you hit Revert.
+    When it sounds right, Copy and paste it over the piece in the file shown above.
+    One token is an eighth note: <code>C4 F#3 Bb2</code> notes, <code>-</code> hold, <code>.</code> rest, <code>|</code> bar line (ignored);
+    drums <code>k s h c</code>. Waves: <code>pulse12 pulse25 pulse50 triangle drums</code>. Optional per track: <code>vol</code>, <code>gate</code> (0&ndash;1, note length).
+    Click a track name to mute it; shift-click to solo.</p>
+</main>
+
+<script type="module">
+  import { parseSong, noteFreq } from './audio/synth.js';
+  import { audioCore } from './audio/core.js';
+
+  const $ = id => document.getElementById(id);
+  const WAVES = ['pulse12', 'pulse25', 'pulse50', 'triangle', 'drums'];
+  const DRUMS = ['k', 's', 'h', 'c'];
+
+  // ---- read the pieces straight out of the source files, so Copy round-trips their exact formatting
+
+  // From `src[open]` === '{', return the index just past its matching '}' (skips strings and comments).
+  function matchBrace(src, open) {
+    let depth = 0;
+    for (let i = open; i < src.length; i++) {
+      const ch = src[i];
+      if (ch === "'" || ch === '"' || ch === '`') {
+        for (i++; i < src.length && src[i] !== ch; i++) if (src[i] === '\\') i++;
+      } else if (ch === '/' && src[i + 1] === '/') {
+        while (i < src.length && src[i] !== '\n') i++;
+      } else if (ch === '{') depth++;
+      else if (ch === '}' && --depth === 0) return i + 1;
+    }
+    return -1;
+  }
+
+  // Keys of the object literal that opens at `open`, at the given indent, with their literal text (dedented).
+  function entries(src, open, indent) {
+    const body = src.slice(open, matchBrace(src, open));
+    const re = new RegExp(`^${' '.repeat(indent)}(\\w+): \\{`, 'gm');
+    const out = [];
+    for (let m; (m = re.exec(body));) {
+      const start = m.index + m[0].length - 1, end = matchBrace(body, start);
+      const pad = new RegExp(`^ {0,${indent}}`, 'gm');
+      out.push({ key: m[1], text: body.slice(start, end).replace(pad, '') });
+      re.lastIndex = end;
+    }
+    return out;
+  }
+
+  const get = async path => (await fetch(`${path}?t=${Date.now()}`, { cache: 'no-store' })).text(); // ?t= dodges the game's service-worker cache
+  const [musicSrc, stationsSrc] = await Promise.all([get('audio/music.js'), get('audio/stations.js')]);
+
+  const pieces = [];
+  const scoreAt = musicSrc.indexOf('{', musicSrc.indexOf('export const SCORE'));
+  for (const e of entries(musicSrc, scoreAt, 2)) pieces.push({ ...e, group: 'Game score', file: 'app/audio/music.js', path: `SCORE.${e.key}` });
+  const songsAt = stationsSrc.indexOf('{', stationsSrc.search(/^ {2}songs: \{/m));
+  for (const e of entries(stationsSrc, songsAt, 4)) pieces.push({ ...e, group: 'Radio', file: 'app/audio/stations.js', path: `songs.${e.key}` });
+
+  const draftKey = p => `pta-music:${p.file}:${p.path}`;
+  const textOf = p => localStorage.getItem(draftKey(p)) ?? p.text;
+
+  function fillPicker() {
+    const sel = $('piece'), cur = sel.value;
+    sel.replaceChildren();
+    for (const group of [...new Set(pieces.map(p => p.group))]) {
+      const og = document.createElement('optgroup');
+      og.label = group;
+      pieces.forEach((p, i) => {
+        if (p.group !== group) return;
+        const o = new Option(`${p.key}${localStorage.getItem(draftKey(p)) !== null ? ' (edited)' : ''}`, i);
+        og.append(o);
+      });
+      sel.append(og);
+    }
+    if (cur) sel.value = cur;
+  }
+
+  // ---- parse + check
+
+  function compile(text) {
+    const obj = new Function(`"use strict"; return (${text}\n);`)();
+    if (!obj || typeof obj !== 'object') throw new Error('expected { title, bpm, tracks }');
+    if (!(obj.bpm > 0)) throw new Error('bpm must be a positive number');
+    if (!obj.tracks || !Object.keys(obj.tracks).length) throw new Error('needs at least one track');
+    const warn = [];
+    for (const [name, t] of Object.entries(obj.tracks)) {
+      if (typeof t.notes !== 'string') throw new Error(`${name}: notes must be a string`);
+      if (!WAVES.includes(t.wave)) throw new Error(`${name}: unknown wave '${t.wave}'`);
+      const bad = t.notes.replace(/\|/g, ' ').trim().split(/\s+/)
+        .filter(tok => tok !== '.' && tok !== '-' && (t.wave === 'drums' ? !DRUMS.includes(tok) : !noteFreq(tok)));
+      if (bad.length) warn.push(`${name}: unknown ${t.wave === 'drums' ? 'drum' : 'note'} ${[...new Set(bad)].join(' ')}`);
+    }
+    const song = parseSong(obj);
+    const lens = song.tracks.map(t => t.length);
+    if (new Set(lens).size > 1) warn.push(`tracks differ in length: ${song.tracks.map(t => `${t.name} ${t.length}`).join(', ')} steps (loop is ${song.steps})`);
+    for (const t of song.tracks) t.at = Object.fromEntries(t.events.map(e => [e.step, e]));
+    return { song, warn };
+  }
+
+  // ---- the looper: steps are scheduled ~0.2s ahead, so edits and mutes take effect almost at once
+
+  const muted = new Set();
+  let song = null, piece = null;
+  let core = null, gain = null, playing = false, step = 0, nextTime = 0, timer = 0;
+  const heard = []; // [time, step] queue for the playhead
+
+  function tick() {
+    const { ctx, synth } = core;
+    while (song && nextTime < ctx.currentTime + 0.2) {
+      const s = step % song.steps;
+      for (const tr of song.tracks) {
+        const ev = tr.at[s];
+        if (!ev || muted.has(tr.name)) continue;
+        if (tr.wave === 'drums') { synth.drum(gain, ev.tok, nextTime, tr.vol ?? 1); continue; }
+        const f = noteFreq(ev.tok);
+        if (f) synth.tone(gain, tr.wave, f, nextTime, ev.len * song.stepDur * (tr.gate ?? 0.9), tr.vol ?? 0.1);
+      }
+      heard.push([nextTime, s]);
+      nextTime += song.stepDur;
+      step = s + 1;
+    }
+    timer = setTimeout(tick, 50);
+  }
+
+  async function play() {
+    core = await audioCore().start();
+    gain = core.ctx.createGain();
+    gain.connect(core.buses.music);
+    playing = true;
+    step = 0;
+    nextTime = core.ctx.currentTime + 0.06;
+    tick();
+    $('loop').setAttribute('aria-pressed', 'true');
+    $('loop').innerHTML = '&#9632; Stop';
+  }
+
+  function stop() {
+    playing = false;
+    clearTimeout(timer);
+    heard.length = 0;
+    if (gain) {
+      const g = gain, t = core.ctx.currentTime;
+      g.gain.setValueAtTime(g.gain.value, t);
+      g.gain.linearRampToValueAtTime(0, t + 0.05);
+      setTimeout(() => g.disconnect(), 200);
+      gain = null;
+    }
+    $('loop').setAttribute('aria-pressed', 'false');
+    $('loop').innerHTML = '&#9654; Loop';
+    showStep(-1);
+  }
+
+  // ---- views
+
+  function renderTracks() {
+    const box = $('tracks');
+    box.replaceChildren();
+    for (const tr of song?.tracks ?? []) {
+      const b = document.createElement('button');
+      b.textContent = tr.name;
+      b.setAttribute('aria-pressed', String(!muted.has(tr.name)));
+      b.addEventListener('click', e => {
+        if (e.shiftKey) {
+          const solo = song.tracks.every(t => t === tr || muted.has(t.name)) && !muted.has(tr.name);
+          muted.clear();
+          if (!solo) song.tracks.forEach(t => t !== tr && muted.add(t.name));
+        } else muted.has(tr.name) ? muted.delete(tr.name) : muted.add(tr.name);
+        renderTracks();
+        renderGrid();
+      });
+      box.append(b);
+    }
+  }
+
+  let cells = []; // cells[step] = tds in that column
+  function renderGrid() {
+    const tbl = $('grid');
+    tbl.replaceChildren();
+    cells = [];
+    if (!song) return;
+    const ruler = tbl.insertRow();
+    ruler.className = 'ruler';
+    ruler.append(document.createElement('th'));
+    for (let s = 0; s < song.steps; s++) {
+      const td = ruler.insertCell();
+      if (s % 8 === 0) { td.textContent = s / 8 + 1; td.className = 'bar0'; }
+      (cells[s] = [td]);
+    }
+    for (const tr of song.tracks) {
+      const row = tbl.insertRow();
+      if (muted.has(tr.name)) row.className = 'muted';
+      const th = document.createElement('th');
+      th.textContent = tr.name;
+      row.append(th);
+      const toks = tr.notes.replace(/\|/g, ' ').trim().split(/\s+/);
+      for (let s = 0; s < song.steps; s++) {
+        const td = row.insertCell(), tok = toks[s];
+        const cls = [s % 8 === 0 ? 'bar0' : ''];
+        if (tok === undefined || tok === '.') cls.push('rest');
+        else if (tok === '-') cls.push('hold');
+        else {
+          cls.push('note');
+          if (tr.wave === 'drums' ? !DRUMS.includes(tok) : !noteFreq(tok)) cls.push('bad');
+        }
+        td.className = cls.join(' ');
+        td.textContent = tok ?? '';
+        cells[s].push(td);
+      }
+    }
+    lastShown = -1;
+  }
+
+  let lastShown = -1;
+  function showStep(s) {
+    if (s === lastShown) return;
+    cells[lastShown]?.forEach(td => td.classList.remove('now'));
+    cells[s]?.forEach(td => td.classList.add('now'));
+    lastShown = s;
+    if (s < 0 || !song) { $('pos').textContent = song ? `${song.bpm} bpm · ${song.steps / 8} bars · ${song.len.toFixed(1)}s` : ''; return; }
+    $('pos').textContent = `bar ${Math.floor(s / 8) + 1}.${s % 8 + 1} / ${Math.ceil(song.steps / 8)}`;
+    const td = cells[s]?.[0], wrap = td?.closest('.grid-wrap');
+    if (td && (td.offsetLeft < wrap.scrollLeft + 80 || td.offsetLeft > wrap.scrollLeft + wrap.clientWidth - 40)) wrap.scrollLeft = td.offsetLeft - 100;
+  }
+
+  function frame() {
+    if (playing && core) {
+      let s = -1;
+      while (heard.length && heard[0][0] <= core.ctx.currentTime) s = heard.shift()[1];
+      if (s >= 0) showStep(s);
+    }
+    requestAnimationFrame(frame);
+  }
+
+  // ---- wiring
+
+  function update(text) {
+    try {
+      const r = compile(text);
+      song = r.song;
+      $('msg').className = 'msg' + (r.warn.length ? ' bad' : '');
+      $('msg').textContent = r.warn.join('\n') || `ok · ${song.tracks.length} tracks`;
+      for (const n of [...muted]) if (!song.tracks.some(t => t.name === n)) muted.delete(n);
+      renderTracks();
+      renderGrid();
+      if (!playing) showStep(-1);
+    } catch (e) {
+      $('msg').className = 'msg bad';
+      $('msg').textContent = `${e.message}${song ? '  (still playing the last good version)' : ''}`;
+    }
+  }
+
+  function load(i) {
+    piece = pieces[i];
+    localStorage.setItem('pta-music:last', piece.path);
+    $('text').value = textOf(piece);
+    $('where').innerHTML = `<code>${piece.file}</code> &rarr; <code>${piece.path}</code>`;
+    muted.clear();
+    song = null;
+    update($('text').value);
+    if (playing) step = 0;
+  }
+
+  let debounce = 0;
+  $('text').addEventListener('input', () => {
+    const text = $('text').value;
+    if (text === piece.text) localStorage.removeItem(draftKey(piece));
+    else localStorage.setItem(draftKey(piece), text);
+    fillPicker();
+    clearTimeout(debounce);
+    debounce = setTimeout(() => update(text), 150);
+  });
+  $('text').addEventListener('keydown', e => {
+    if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); $('loop').click(); }
+    if (e.key === 'Tab') { e.preventDefault(); document.execCommand('insertText', false, '  '); }
+  });
+  $('piece').addEventListener('change', e => load(Number(e.target.value)));
+  $('loop').addEventListener('click', () => (playing ? stop() : play()));
+  $('copy').addEventListener('click', async () => {
+    await navigator.clipboard.writeText($('text').value);
+    $('copy').textContent = 'Copied';
+    setTimeout(() => ($('copy').textContent = 'Copy'), 1200);
+  });
+  $('revert').addEventListener('click', () => {
+    if (!confirm(`Throw away your edits to ${piece.key}?`)) return;
+    localStorage.removeItem(draftKey(piece));
+    fillPicker();
+    load(pieces.indexOf(piece));
+  });
+
+  fillPicker();
+  const last = pieces.findIndex(p => p.path === localStorage.getItem('pta-music:last'));
+  $('piece').value = String(Math.max(0, last));
+  load(Math.max(0, last));
+  frame();
+  window.music = { pieces, get song() { return song; } }; // for poking from the console
+</script>
