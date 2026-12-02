@@ -47,7 +47,13 @@
   td.now { box-shadow: inset 0 0 0 1px var(--pink); }
   tr.ruler td { color: var(--muted); font-size: 10px; height: 16px; text-align: left; }
   p { color: var(--muted); font-size: 12.5px; line-height: 1.5; margin: 0; }
-  p code { color: var(--text); }
+  p code, .ref code { color: var(--text); }
+  details.guide { background: var(--pad); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; display: grid; gap: 8px; max-width: 760px; }
+  details.guide summary { cursor: pointer; font: 600 13px var(--font); }
+  details.guide h2 { font: 700 11px var(--font); letter-spacing: .18em; text-transform: uppercase; color: var(--gold); margin: 14px 0 6px; }
+  details.guide p { margin: 0 0 6px; }
+  table.ref { font: 12.5px/1.45 var(--font); color: var(--muted); margin-bottom: 6px; }
+  table.ref td { text-align: left; height: auto; padding: 3px 12px 3px 0; border: 0; color: var(--muted); vertical-align: top; }
 </style>
 <main>
   <header>
@@ -70,11 +76,60 @@
   <div class="tracks" id="tracks" aria-label="Mute tracks"></div>
   <div class="grid-wrap"><table id="grid"></table></div>
 
-  <p>Edits play as you type (changes land within a fraction of a second). Drafts are kept in this browser until you hit Revert.
+  <p>Edits play as you type. Drafts stay in this browser until you hit Revert.
     When it sounds right, Copy and paste it over the piece in the file shown above.
-    One token is an eighth note: <code>C4 F#3 Bb2</code> notes, <code>-</code> hold, <code>.</code> rest, <code>|</code> bar line (ignored);
-    drums <code>k s h c</code>. Waves: <code>pulse12 pulse25 pulse50 triangle drums</code>. Optional per track: <code>vol</code>, <code>gate</code> (0&ndash;1, note length).
-    Click a track name to mute it; shift-click to solo.</p>
+    Click a track name to mute it; shift-click to solo. Ctrl/Cmd+Enter starts and stops the loop.</p>
+
+  <details class="guide" open>
+    <summary>Guide: the format, the waves, the drums</summary>
+
+    <h2>Notes</h2>
+    <p>One token is one eighth note, so 8 tokens make a 4/4 bar (the grid numbers bars that way).
+      <code>C4 F#3 Bb2</code> are notes (octave 4 starts at middle C), <code>-</code> holds the note before it,
+      <code>.</code> is a rest, and <code>|</code> is just for your eyes. Long lines can be split as <code>'...' +</code> <code>'...'</code> like the main theme.
+      Every track loops at the length of the longest one, so keep them the same length unless you mean it.</p>
+
+    <h2>Waves</h2>
+    <table class="ref">
+      <tr><td><code>pulse50</code></td><td>Square wave. Hollow and woody, a bit clarinet. Gloria&rsquo;s sax, the Eternal Shores ad organ.</td></tr>
+      <tr><td><code>pulse25</code></td><td>The classic NES lead: bright, cuts through. Most melodies.</td></tr>
+      <tr><td><code>pulse12</code></td><td>Thin and nasal. Sits behind a lead without fighting it: arpeggios, harmony, pads.</td></tr>
+      <tr><td><code>triangle</code></td><td>Soft and round, almost a flute. Few overtones, so it&rsquo;s the bass. Sounds much quieter: use <code>vol</code> about 0.25&ndash;0.35 where pulses use 0.04&ndash;0.09.</td></tr>
+      <tr><td><code>drums</code></td><td>Not a wave: the track reads drum letters instead of notes.</td></tr>
+    </table>
+    <p>The pulse number is the duty cycle: how much of each cycle the wave is &ldquo;up&rdquo;. Narrower duty means more high overtones: hollow &rarr; bright &rarr; thin.</p>
+
+    <h2>Drums</h2>
+    <table class="ref">
+      <tr><td><code>k</code></td><td>Kick: a triangle wave sweeping 170 &rarr; 42 Hz in 0.12s.</td></tr>
+      <tr><td><code>s</code></td><td>Snare: noise above 1.4 kHz, 0.13s.</td></tr>
+      <tr><td><code>h</code></td><td>Closed hi-hat: noise above 7 kHz, 35 ms tick.</td></tr>
+      <tr><td><code>c</code></td><td>Crash: noise above 4 kHz with a 0.6s tail. Use it on the downbeat of a new section, sparingly.</td></tr>
+    </table>
+    <p>Want two hits at once (kick + crash)? Add a second drums track; a track plays one token per step.</p>
+
+    <h2>Track settings</h2>
+    <p><code>vol</code>: note loudness (default 0.1; drums 1, which scales the whole kit).
+      <code>gate</code>: how much of each note&rsquo;s length actually sounds, 0&ndash;1 (default 0.9).
+      0.3&ndash;0.6 gives choppy stabs and plucky arps; held notes (<code>C4 - - -</code>) stretch to the full hold times the gate.
+      Track names are free: call them whatever helps you read the piece.</p>
+
+    <h2>Tips</h2>
+    <p>Volume balance matters more than anything: solo the lead, then bring the others up under it.
+      The radio songs are kept to about 4 seconds so they loop on air without wearing thin; the game score can run longer (the theme is 8 bars).
+      Two pulse tracks an octave apart, or a pulse12 doubling a pulse25 line, fattens a lead without a new sound.
+      Repeated short notes on <code>pulse12</code> with a low gate read as a strum or a ticking clock.</p>
+
+    <h2>When to add a sound to the engine</h2>
+    <p>The sounds live in <code>app/audio/synth.js</code> (<code>drum()</code> and <code>osc()</code>); this editor and the game pick up anything added there.
+      Before adding, try the cheap fixes: a different wave, <code>gate</code>, octave, or a second track doubling the line usually gets there.
+      Add a <b>drum</b> when a groove keeps reaching for something the four can&rsquo;t fake:
+      an open hi-hat (a longer <code>h</code>, for disco and rock offbeats), a tom (a pitched kick around 100&ndash;200 Hz, for fills),
+      a clap or rim click (short bandpassed noise), or a shaker. Each is a few lines in <code>drum()</code> and one new letter.
+      Add a <b>wave</b> only when a piece needs a timbre none of the five can suggest, e.g. <code>sawtooth</code> (built into the browser, buzzy and bright: synth-pop, horns)
+      or <code>sine</code> (pure: sub bass, a music box). Those two need no synth code at all (<code>osc()</code> hands any non-pulse name to the browser), only the name lists below. Keep the set small, though: the NES had four channels, and the limits are part of the joke.
+      When you add one, add its name to the comment at the top of <code>synth.js</code>, to <code>WAVES</code> or <code>DRUMS</code> in this page, and to this guide.</p>
+  </details>
 </main>
 
 <script type="module">
